@@ -1,0 +1,929 @@
+{
+  "extShortName": {
+    "message": "XFileSuite"
+  },
+  "extName": {
+    "message": "XFileSuite - オフライン翻訳・OCR"
+  },
+  "extDescription": {
+    "message": "XFileSuite デスクトップアプリのローカルサービスと連携し、選択テキスト翻訳、範囲スクリーンショット OCR、音声認識、動画からの音声抽出を提供します。"
+  },
+  "cmdRegionOcr": {
+    "message": "範囲スクリーンショット OCR"
+  },
+  "cmdTranslateSelection": {
+    "message": "選択したテキストを翻訳"
+  },
+  "cmdTranslateInput": {
+    "message": "現在の入力欄の内容を翻訳"
+  },
+  "langAutoBrowser": {
+    "message": "ブラウザの言語に従う"
+  },
+  "langAutoDetect": {
+    "message": "自動検出"
+  },
+  "ocrLangAuto": {
+    "message": "自動認識"
+  },
+  "ocrLangCjk": {
+    "message": "中国語 / 日本語 / 英語（CJK）"
+  },
+  "ocrLangLatin": {
+    "message": "ラテン文字（英/仏/独/西）"
+  },
+  "commonCopy": {
+    "message": "コピー"
+  },
+  "commonCopied": {
+    "message": "コピーしました"
+  },
+  "commonCopyFailed": {
+    "message": "コピー失敗"
+  },
+  "commonFailed": {
+    "message": "失敗"
+  },
+  "commonRetry": {
+    "message": "再試行"
+  },
+  "commonUndo": {
+    "message": "元に戻す"
+  },
+  "commonDelete": {
+    "message": "削除"
+  },
+  "commonSettings": {
+    "message": "設定"
+  },
+  "commonSwapLanguages": {
+    "message": "元の言語と翻訳先を入れ替え"
+  },
+  "commonUnknown": {
+    "message": "不明"
+  },
+  "errInvalidBaseUrl": {
+    "message": "ローカルサービス URL が無効です。例：http://127.0.0.1:47890"
+  },
+  "errLoopbackOnly": {
+    "message": "プライバシーとトークン保護のため、http://127.0.0.1 または http://localhost のみ使用できます。"
+  },
+  "errRequestFailed": {
+    "message": "リクエストに失敗しました"
+  },
+  "errUnauthorized": {
+    "message": "トークンが無効か期限切れです。設定で再ペアリングしてください。"
+  },
+  "errOpenSettings": {
+    "message": "設定を開く"
+  },
+  "errVipRequired": {
+    "message": "この機能には XFileSuite VIP が必要です。"
+  },
+  "errUpgradeVip": {
+    "message": "VIP を有効にする"
+  },
+  "errModelNotInstalled": {
+    "message": "ローカル AI モデルが未インストールです。XFileSuite でダウンロードしてください。"
+  },
+  "errDownloadModel": {
+    "message": "モデルをダウンロード"
+  },
+  "errAppUnreachable": {
+    "message": "XFileSuite のローカルサービスに接続できません。アプリが起動し拡張サービスが有効か確認してください。"
+  },
+  "errLaunchApp": {
+    "message": "XFileSuite を起動"
+  },
+  "errRequestTimeout": {
+    "message": "リクエストがタイムアウトしました。後で再試行してください。"
+  },
+  "errJobFailed": {
+    "message": "バックグラウンド処理に失敗しました。"
+  },
+  "errJobTimeout": {
+    "message": "処理がタイムアウトしました。後で XFileSuite を確認してください。"
+  },
+  "errNoTextToTranslate": {
+    "message": "翻訳するテキストがありません。"
+  },
+  "errNoContentToTranslate": {
+    "message": "翻訳する内容がありません。"
+  },
+  "errNoImageData": {
+    "message": "画像データを取得できませんでした。"
+  },
+  "errNoAudioSource": {
+    "message": "先に音声ファイルを選択するか録音してください。"
+  },
+  "errNoVideoSource": {
+    "message": "先に動画ファイルまたはウェブ動画を選択してください。"
+  },
+  "errNoFileData": {
+    "message": "ファイルデータを取得できませんでした。"
+  },
+  "errInvalidImageUrl": {
+    "message": "画像 URL が無効です。「範囲スクリーンショット OCR」（Alt+Shift+O）を使用してください。"
+  },
+  "errUnsupportedImageProtocol": {
+    "message": "非対応の画像プロトコルです。「範囲スクリーンショット OCR」（Alt+Shift+O）を使用してください。"
+  },
+  "errImageFetchTimeout": {
+    "message": "画像の取得がタイムアウトしました。「範囲スクリーンショット OCR」（Alt+Shift+O）を使用してください。"
+  },
+  "errImageFetchBlocked": {
+    "message": "このサイトは画像の直接取得を制限しています。「範囲スクリーンショット OCR」（Alt+Shift+O）を使用してください。"
+  },
+  "errImageFetchHttp": {
+    "message": "画像の取得に失敗しました（HTTP {0}）。「範囲スクリーンショット OCR」（Alt+Shift+O）を使用してください。"
+  },
+  "errImageTooLargeMax": {
+    "message": "画像サイズが {0} MB を超えています。「範囲スクリーンショット OCR」を使用してください。"
+  },
+  "errPolicyRestricted": {
+    "message": "ブラウザストアのポリシーにより、このサイトからの直接抽出には対応していません。ローカルファイルを使用してください。"
+  },
+  "errUnknownMessage": {
+    "message": "不明なメッセージ種別です"
+  },
+  "errExtensionComm": {
+    "message": "拡張機能の通信に失敗しました"
+  },
+  "errNoResponse": {
+    "message": "応答がありません"
+  },
+  "errContextInvalidated": {
+    "message": "拡張機能が更新または再読み込みされました。ページを更新してから再試行してください。"
+  },
+  "menuTranslateSelection": {
+    "message": "XFileSuite で選択テキストを翻訳"
+  },
+  "menuTranslateInput": {
+    "message": "XFileSuite でこの入力欄を翻訳（Alt+Shift+E）"
+  },
+  "menuTranslatePageBilingual": {
+    "message": "XFileSuite でページ全体を翻訳（対訳）"
+  },
+  "menuTranslatePageReplace": {
+    "message": "XFileSuite でページ全体を翻訳（置換）"
+  },
+  "menuOcrImage": {
+    "message": "XFileSuite で画像を OCR 認識"
+  },
+  "menuOpenImageInApp": {
+    "message": "この画像を XFileSuite で開く"
+  },
+  "menuOcrRegion": {
+    "message": "XFileSuite で範囲スクリーンショット OCR"
+  },
+  "menuOcrRegionTranslate": {
+    "message": "XFileSuite で範囲スクリーンショット翻訳"
+  },
+  "menuAsrAudio": {
+    "message": "XFileSuite でこの音声を文字起こし"
+  },
+  "menuExtractVideo": {
+    "message": "XFileSuite でこの動画から音声抽出"
+  },
+  "optionsPageTitle": {
+    "message": "XFileSuite 設定"
+  },
+  "optionsSubtitle": {
+    "message": "ローカルの XFileSuite デスクトップアプリに接続し、オフライン翻訳・OCR・音声認識・動画音声抽出を安全に利用します"
+  },
+  "optionsNoticeTitle": {
+    "message": "前提条件：この拡張機能は XFileSuite macOS デスクトップアプリが必要です"
+  },
+  "optionsNoticeDesc": {
+    "message": "翻訳・OCR・音声文字起こし・音声抽出はすべて Mac 上の XFileSuite でオフライン処理されます（VIP 必須）。ウェブの内容が第三者クラウドに送信されることはありません。"
+  },
+  "optionsDownloadApp": {
+    "message": "XFileSuite をダウンロード"
+  },
+  "optionsViewHelp": {
+    "message": "設定ガイドを見る ↓"
+  },
+  "optionsConnectionTitle": {
+    "message": "接続と環境設定"
+  },
+  "optionsBaseUrlLabel": {
+    "message": "ローカルサービス URL"
+  },
+  "optionsBaseUrlHint": {
+    "message": "既定値は <code>http://127.0.0.1:47890</code> です。アプリ側でポートを変更した場合は合わせて更新してください。"
+  },
+  "optionsTokenLabel": {
+    "message": "ペアリングトークン"
+  },
+  "optionsTokenPlaceholder": {
+    "message": "XFileSuite の「設定 → ブラウザ拡張」からコピー"
+  },
+  "optionsTokenHint": {
+    "message": "ブラウザ内にのみ保存され、他のウェブサイトからの不正な呼び出しを防ぎます。"
+  },
+  "optionsUiLanguageLabel": {
+    "message": "表示言語"
+  },
+  "optionsUiLanguageHint": {
+    "message": "変更は設定ページ、ポップアップ、コンテキストメニュー、ページ内オーバーレイに即時反映されます。"
+  },
+  "optionsSourceLangLabel": {
+    "message": "既定の元の言語"
+  },
+  "optionsTargetLangLabel": {
+    "message": "既定の翻訳先言語"
+  },
+  "optionsSelectionModeLabel": {
+    "message": "選択翻訳モード"
+  },
+  "optionsSelectionIcon": {
+    "message": "選択後にアイコンを表示（推奨）"
+  },
+  "optionsSelectionAuto": {
+    "message": "選択後に自動で翻訳を表示"
+  },
+  "optionsSelectionOff": {
+    "message": "自動選択アイコンをオフにする"
+  },
+  "optionsOcrLangLabel": {
+    "message": "既定の OCR 言語"
+  },
+  "optionsSaveBtn": {
+    "message": "保存"
+  },
+  "optionsTestBtn": {
+    "message": "接続テスト"
+  },
+  "optionsSavedHint": {
+    "message": "保存しました"
+  },
+  "optionsSaveFailed": {
+    "message": "保存に失敗しました"
+  },
+  "optionsHealthIdle": {
+    "message": "「接続テスト」をクリックしてローカルサービス、VIP 状態、利用可能な機能を確認します。"
+  },
+  "optionsHealthConnecting": {
+    "message": "接続中..."
+  },
+  "optionsHealthSuccess": {
+    "message": "接続に成功しました"
+  },
+  "optionsHealthVersion": {
+    "message": "サービスバージョン：{0}"
+  },
+  "optionsHealthVip": {
+    "message": "VIP 状態：{0}"
+  },
+  "optionsHealthVipYes": {
+    "message": "有効"
+  },
+  "optionsHealthVipNo": {
+    "message": "未加入"
+  },
+  "optionsHealthCaps": {
+    "message": "利用可能な機能：{0}"
+  },
+  "optionsHealthCapsNone": {
+    "message": "未取得"
+  },
+  "optionsHealthFailed": {
+    "message": "接続に失敗しました"
+  },
+  "optionsHealthLoadFailed": {
+    "message": "設定の読み込みに失敗しました"
+  },
+  "optionsSiteRulesTitle": {
+    "message": "サイト別ルール"
+  },
+  "optionsSiteRulesClearAll": {
+    "message": "すべて削除"
+  },
+  "optionsSiteRulesDesc": {
+    "message": "ポップアップで設定したサイトごとの自動翻訳・選択無効化ルールがここに表示されます。"
+  },
+  "optionsSiteRulesEmpty": {
+    "message": "カスタムのサイトルールはありません。"
+  },
+  "optionsSiteRuleOff": {
+    "message": "自動翻訳しない"
+  },
+  "optionsSiteRuleBilingual": {
+    "message": "自動で対訳翻訳"
+  },
+  "optionsSiteRuleReplace": {
+    "message": "自動で置換翻訳"
+  },
+  "optionsSiteRuleDisableSel": {
+    "message": "選択翻訳オフ"
+  },
+  "optionsSiteRuleDeleteErr": {
+    "message": "ルールの削除に失敗しました"
+  },
+  "optionsSiteRuleClearErr": {
+    "message": "ルールの一括削除に失敗しました"
+  },
+  "optionsAboutTitle": {
+    "message": "XFileSuite について"
+  },
+  "optionsAboutDesc": {
+    "message": "画像・PDF・文書・音声・動画・字幕を扱うマルチフォーマットワークベンチ。翻訳・OCR・音声認識をローカルで安全に処理します。"
+  },
+  "optionsVisitWebsite": {
+    "message": "公式サイト / ダウンロード"
+  },
+  "optionsTerms": {
+    "message": "利用規約"
+  },
+  "optionsPrivacy": {
+    "message": "プライバシーポリシー"
+  },
+  "optionsSupport": {
+    "message": "サポートメール"
+  },
+  "optionsGuideTitle": {
+    "message": "セットアップガイドとペアリング手順"
+  },
+  "optionsGuideDesc": {
+    "message": "初めて利用する場合は、次の 4 ステップでデスクトップアプリと拡張機能をペアリングしてください："
+  },
+  "optionsStep1Title": {
+    "message": "XFileSuite macOS 版をインストールして起動"
+  },
+  "optionsStep1Desc": {
+    "message": "未インストールの場合は <a href=\"https://xfilesuite.com\" target=\"_blank\" rel=\"noopener noreferrer\">xfilesuite.com</a> からダウンロードし、バックグラウンドで起動したままにしてください。"
+  },
+  "optionsStep2Title": {
+    "message": "ローカルブラウザ拡張サービスを有効化"
+  },
+  "optionsStep2Desc": {
+    "message": "XFileSuite → <strong>設定 → ブラウザ拡張</strong> を開き、サービスを有効にしてステータスが「実行中」になっていることを確認します。"
+  },
+  "optionsStep3Title": {
+    "message": "サービス URL とペアリングトークンを入力"
+  },
+  "optionsStep3Desc": {
+    "message": "アプリから「サービス URL」と「ペアリングトークン」をコピーして上の欄に貼り付け、「設定を保存」をクリックします。"
+  },
+  "optionsStep4Title": {
+    "message": "接続をテストして利用開始"
+  },
+  "optionsStep4Desc": {
+    "message": "上の「接続テスト」をクリックし、接続成功と VIP 状態が表示されれば利用できます。"
+  },
+  "optionsShortcutsTitle": {
+    "message": "機能とショートカット一覧"
+  },
+  "optionsScTranslateTitle": {
+    "message": "選択テキスト翻訳"
+  },
+  "optionsScTranslateDesc": {
+    "message": "ウェブ上のテキストを選択してアイコンをクリックするか、右クリックメニュー / ショートカットで翻訳します。"
+  },
+  "optionsScOcrTitle": {
+    "message": "範囲スクリーンショット OCR"
+  },
+  "optionsScOcrDesc": {
+    "message": "ウェブ上の任意の範囲をドラッグして文字認識し、ワンクリックでコピーや翻訳ができます。"
+  },
+  "optionsScMediaTitle": {
+    "message": "画像 / 音声 / 動画を右クリック"
+  },
+  "optionsScMediaDesc": {
+    "message": "メディアを右クリックして OCR、音声認識、音声抽出を素早く実行できます。"
+  },
+  "optionsTagContextMenu": {
+    "message": "右クリックメニュー"
+  },
+  "optionsScPopupTitle": {
+    "message": "ウェブメディア検出と録音"
+  },
+  "optionsScPopupDesc": {
+    "message": "ツールバーのアイコンをクリックして、検出された音声・動画の選択やマイク録音ができます。"
+  },
+  "optionsTagPopup": {
+    "message": "ポップアップ"
+  },
+  "optionsShortcutsFootnote": {
+    "message": "ショートカットをカスタマイズするには、Chrome で <code>chrome://extensions/shortcuts</code> を開いてください。"
+  },
+  "optionsFaqTitle": {
+    "message": "よくある質問（FAQ）"
+  },
+  "optionsFaq1Q": {
+    "message": "「ローカルサービスに接続できません」と表示された場合は？"
+  },
+  "optionsFaq1A": {
+    "message": "以下を確認してください：① XFileSuite が起動していること、② 「設定 → ブラウザ拡張」でサービスが有効なこと、③ ポート番号が一致していること（既定 47890）、④ 許可拡張 ID を設定している場合は一致していること。"
+  },
+  "optionsFaq2Q": {
+    "message": "VIP やオフラインモデルが必要と表示されるのはなぜですか？"
+  },
+  "optionsFaq2A": {
+    "message": "拡張機能は XFileSuite の VIP とローカル AI モデルを共有します。アプリで VIP を有効にするか、「設定 → モデル管理」で PP-OCRv5 と音声モデルをダウンロードしてください。macOS 15+ の翻訳はシステム標準フレームワークを使用します。"
+  },
+  "optionsFaq3Q": {
+    "message": "chrome:// やウェブストアで選択翻訳やスクリーンショットが使えない理由は？"
+  },
+  "optionsFaq3A": {
+    "message": "ブラウザのセキュリティ制限により、システムページ・新しいタブ・ストアページではスクリプト注入が禁止されています。通常の <code>http://</code> または <code>https://</code> ページで使用し、更新後はページを再読み込みしてください。"
+  },
+  "optionsFaq4Q": {
+    "message": "ウェブページのデータは安全ですか？クラウドに送信されますか？"
+  },
+  "optionsFaq4A": {
+    "message": "送信されません。本拡張機能はペアリングトークンで認証されたローカルの <code>127.0.0.1</code> とのみ通信し、すべての処理は XFileSuite 内でオフライン実行されます。"
+  },
+  "popupStatusChecking": {
+    "message": "確認中..."
+  },
+  "popupStatusConnectedVip": {
+    "message": "接続済み · VIP"
+  },
+  "popupStatusConnectedNoVip": {
+    "message": "接続済み · 無料"
+  },
+  "popupStatusDisconnected": {
+    "message": "アプリ未接続"
+  },
+  "popupStatusTitle": {
+    "message": "クリックして設定を開く"
+  },
+  "popupTabTranslate": {
+    "message": "翻訳"
+  },
+  "popupTabOcr": {
+    "message": "画像 OCR"
+  },
+  "popupTabToolbox": {
+    "message": "ツールボックス"
+  },
+  "popupPageTransTitle": {
+    "message": "ウェブページ翻訳"
+  },
+  "popupSourceLangTitle": {
+    "message": "元の言語"
+  },
+  "popupTargetLangTitle": {
+    "message": "翻訳先言語"
+  },
+  "popupBtnBilingual": {
+    "message": "対訳表示"
+  },
+  "popupBtnReplace": {
+    "message": "原文置換"
+  },
+  "popupBtnRestore": {
+    "message": "元に戻す"
+  },
+  "popupSiteDisableSelection": {
+    "message": "選択翻訳オフ"
+  },
+  "popupSiteAutoTranslate": {
+    "message": "アクセス時に自動翻訳"
+  },
+  "popupOptOff": {
+    "message": "オフ"
+  },
+  "popupTextSelectionTitle": {
+    "message": "テキストと選択翻訳"
+  },
+  "popupSelModeTitle": {
+    "message": "選択モード"
+  },
+  "popupSelModeIcon": {
+    "message": "選択：アイコン"
+  },
+  "popupSelModeAuto": {
+    "message": "選択：自動"
+  },
+  "popupSelModeOff": {
+    "message": "選択：オフ"
+  },
+  "popupTranslatePlaceholder": {
+    "message": "翻訳するテキストを入力または貼り付け..."
+  },
+  "popupBtnTranslate": {
+    "message": "翻訳"
+  },
+  "popupBtnCopyTranslation": {
+    "message": "コピー"
+  },
+  "popupCheckLineByLine": {
+    "message": "行ごとに対訳"
+  },
+  "popupTranslateResultPlaceholder": {
+    "message": "翻訳結果がここに表示されます"
+  },
+  "popupOcrLangLabel": {
+    "message": "認識言語"
+  },
+  "popupOcrAutoTranslate": {
+    "message": "キャプチャ後に自動翻訳"
+  },
+  "popupBtnRegionOcr": {
+    "message": "範囲スクリーンショット OCR（Alt+Shift+O）"
+  },
+  "popupOcrFileDefault": {
+    "message": "またはローカル画像を選択 / ドロップ"
+  },
+  "popupBtnRecognizeImage": {
+    "message": "画像を認識"
+  },
+  "popupOcrResultPlaceholder": {
+    "message": "OCR 認識結果がここに表示されます"
+  },
+  "popupBtnCopyTsv": {
+    "message": "TSV をコピー"
+  },
+  "popupBtnExportCsv": {
+    "message": "CSV を出力"
+  },
+  "popupBtnExportTsv": {
+    "message": "TSV を出力"
+  },
+  "popupBtnTranslateResultLink": {
+    "message": "認識結果を翻訳 →"
+  },
+  "popupToolAudio": {
+    "message": "音声認識"
+  },
+  "popupToolVideo": {
+    "message": "動画から抽出"
+  },
+  "popupStepSelectSource": {
+    "message": "ソース選択"
+  },
+  "popupAudioFileDefault": {
+    "message": "音声ファイルを選択またはドロップ"
+  },
+  "popupBtnStartRecord": {
+    "message": "録音開始"
+  },
+  "popupBtnStopRecord": {
+    "message": "録音停止"
+  },
+  "popupPageAudioDefault": {
+    "message": "またはページ内で検出された音声を選択"
+  },
+  "popupRefreshAudiosTitle": {
+    "message": "ページ内の音声を再検出"
+  },
+  "popupCheckExportSrt": {
+    "message": "SRT 字幕を生成"
+  },
+  "popupCheckBilingualSrt": {
+    "message": "対訳字幕"
+  },
+  "popupBtnStartTranscribe": {
+    "message": "文字起こし開始"
+  },
+  "popupLabelResult": {
+    "message": "結果"
+  },
+  "popupBtnDownloadSrt": {
+    "message": "SRT を保存"
+  },
+  "popupAudioResultPlaceholder": {
+    "message": "文字起こし結果がここに表示されます"
+  },
+  "popupVideoFileDefault": {
+    "message": "ローカル動画ファイルを選択またはドロップ"
+  },
+  "popupPageVideoDefault": {
+    "message": "またはページ内で検出された動画を選択"
+  },
+  "popupRefreshVideosTitle": {
+    "message": "ページ内の動画を再検出"
+  },
+  "popupLabelFormat": {
+    "message": "形式"
+  },
+  "popupCheckAutoTranscribe": {
+    "message": "自動で文字起こし"
+  },
+  "popupBtnExtractAudio": {
+    "message": "音声を抽出"
+  },
+  "popupLabelProcessResult": {
+    "message": "処理結果"
+  },
+  "popupBtnDownloadAudio": {
+    "message": "音声を保存"
+  },
+  "popupVideoResultPlaceholder": {
+    "message": "抽出状況と文字起こし結果がここに表示されます"
+  },
+  "popupFooterBrand": {
+    "message": "XFileSuite · マルチフォーマットワークベンチ"
+  },
+  "popupFooterWebsite": {
+    "message": "公式サイト"
+  },
+  "popupFooterPrivacy": {
+    "message": "プライバシー"
+  },
+  "errReadFileFailed": {
+    "message": "ファイルの読み込みに失敗しました"
+  },
+  "errProtectedPageTranslate": {
+    "message": "システムページまたは保護されたページではページ翻訳を実行できません。"
+  },
+  "errProtectedPageOcr": {
+    "message": "システムページや保護されたページではスクリーンショット認識できません。"
+  },
+  "errEnterTextToTranslate": {
+    "message": "先に翻訳するテキストを入力してください。"
+  },
+  "statusTranslatingLineByLine": {
+    "message": "行ごとに翻訳中..."
+  },
+  "errLineTranslateFailed": {
+    "message": "行ごとの翻訳に失敗しました"
+  },
+  "statusTranslating": {
+    "message": "翻訳中..."
+  },
+  "errTranslateFailed": {
+    "message": "翻訳に失敗しました"
+  },
+  "errImageOver20MB": {
+    "message": "画像サイズが 20 MB の上限を超えています。圧縮して再試行してください。"
+  },
+  "errSelectImageFirst": {
+    "message": "先に画像を選択・ドロップするか、上の範囲キャプチャを使用してください。"
+  },
+  "statusRecognizingImage": {
+    "message": "画像の文字を認識中..."
+  },
+  "errOcrFailed": {
+    "message": "OCR 認識に失敗しました"
+  },
+  "msgNoTextRecognized": {
+    "message": "テキストが検出されませんでした。"
+  },
+  "errReadImageFailed": {
+    "message": "画像の読み込みに失敗しました"
+  },
+  "errAudioOver45MB": {
+    "message": "音声サイズが 45 MB の上限を超えています。短くしてから再試行してください。"
+  },
+  "errSelectAudioFirst": {
+    "message": "先に音声ファイル・ウェブ音声を選択するか、録音してください。"
+  },
+  "statusTranscribing": {
+    "message": "音声を送信して文字起こし中..."
+  },
+  "errAsrFailed": {
+    "message": "音声認識に失敗しました"
+  },
+  "errReadAudioFailed": {
+    "message": "音声の読み込みに失敗しました"
+  },
+  "msgMicPermissionOpened": {
+    "message": "Chrome はポップアップ内でのマイク許可をブロックしています。開いたタブで「許可」をクリックしてから再試行してください。"
+  },
+  "msgRecordedFile": {
+    "message": "録音済み：{0}"
+  },
+  "errNoMicDevice": {
+    "message": "利用可能なマイクが見つかりませんでした。"
+  },
+  "errVideoOver70MB": {
+    "message": "動画サイズが 70 MB の上限を超えています。カットするか XFileSuite で直接開いてください。"
+  },
+  "errSelectVideoFirst": {
+    "message": "先にローカル動画ファイルまたはウェブ動画を選択してください。"
+  },
+  "statusExtractingVideo": {
+    "message": "動画を送信して音声を抽出中..."
+  },
+  "errReadVideoFailed": {
+    "message": "動画の読み込みに失敗しました"
+  },
+  "errExtractAudioFailed": {
+    "message": "音声抽出に失敗しました"
+  },
+  "msgExtractedFile": {
+    "message": "抽出完了：{0}"
+  },
+  "msgDurationSec": {
+    "message": "再生時間：{0} 秒"
+  },
+  "errInitFailed": {
+    "message": "初期化に失敗しました。ポップアップを開き直してください。"
+  },
+  "micPageTitle": {
+    "message": "マイク権限の許可 - XFileSuite"
+  },
+  "micHeading": {
+    "message": "マイク権限を許可"
+  },
+  "micDesc": {
+    "message": "Chrome ではポップアップ内でマイク許可を表示できません。ここで一度許可すると、ポップアップから録音できるようになります。"
+  },
+  "micStatusReady": {
+    "message": "マイク権限のリクエストを準備中..."
+  },
+  "micBtnGrant": {
+    "message": "マイクを許可する"
+  },
+  "micStatusPrompting": {
+    "message": "ブラウザのダイアログで「許可」をクリックしてください..."
+  },
+  "micStatusGranted": {
+    "message": "マイク権限が許可されました。このタブを閉じてポップアップに戻り、録音を開始できます。"
+  },
+  "micBtnGranted": {
+    "message": "許可済み"
+  },
+  "micStatusNotFound": {
+    "message": "マイクデバイスが検出されませんでした。接続を確認してから再試行してください。"
+  },
+  "micStatusDenied": {
+    "message": "マイクの許可が拒否されました。Chrome のサイト権限と macOS「システム設定 → プライバシーとセキュリティ → マイク → Google Chrome」を確認してください。"
+  },
+  "contentIconLabel": {
+    "message": "訳"
+  },
+  "contentIconTitle": {
+    "message": "XFileSuite で翻訳"
+  },
+  "contentActionFailed": {
+    "message": "操作に失敗しました"
+  },
+  "contentOpenApp": {
+    "message": "XFileSuite を開く"
+  },
+  "contentCardTitleTranslate": {
+    "message": "XFileSuite 翻訳"
+  },
+  "contentModeParagraph": {
+    "message": "段落"
+  },
+  "contentModeLine": {
+    "message": "行ごと"
+  },
+  "contentRetranslate": {
+    "message": "再翻訳"
+  },
+  "contentTranslateResult": {
+    "message": "結果を翻訳"
+  },
+  "contentErrLoadScreenshot": {
+    "message": "スクリーンショットを読み込めませんでした"
+  },
+  "contentErrSelectionTooSmall": {
+    "message": "選択範囲が小さすぎます。もう一度ドラッグしてください。"
+  },
+  "contentOverlayTipTranslate": {
+    "message": "ドラッグして OCR・翻訳する範囲を選択（Esc でキャンセル）"
+  },
+  "contentOverlayTipOcr": {
+    "message": "ドラッグして文字認識する範囲を選択（Esc でキャンセル）"
+  },
+  "contentTitleCaptureTranslate": {
+    "message": "キャプチャ翻訳"
+  },
+  "contentTitleRegionOcr": {
+    "message": "範囲スクリーンショット OCR"
+  },
+  "contentStatusCapturingTranslate": {
+    "message": "キャプチャ・認識・翻訳中..."
+  },
+  "contentStatusCapturingOcr": {
+    "message": "キャプチャして文字認識中..."
+  },
+  "contentErrCaptureFailed": {
+    "message": "スクリーンショットに失敗しました"
+  },
+  "contentTitleRegionOcrTransFailed": {
+    "message": "範囲スクリーンショット OCR（翻訳失敗）"
+  },
+  "contentTitleImageOcr": {
+    "message": "画像 OCR"
+  },
+  "contentToastSendingApp": {
+    "message": "XFileSuite に送信中..."
+  },
+  "contentToastSendFailed": {
+    "message": "XFileSuite への送信に失敗しました"
+  },
+  "contentToastOpenedInApp": {
+    "message": "XFileSuite で開きました：{0}"
+  },
+  "contentImageFallback": {
+    "message": "画像"
+  },
+  "contentToastClickInput": {
+    "message": "先に入力欄をクリックしてください"
+  },
+  "contentToastNotEditable": {
+    "message": "現在のフォーカスは編集可能な入力欄ではありません"
+  },
+  "contentToastInputEmpty": {
+    "message": "入力欄が空です"
+  },
+  "contentToastTranslatingInput": {
+    "message": "入力欄を翻訳中..."
+  },
+  "contentToastInputFailed": {
+    "message": "入力欄の翻訳に失敗しました"
+  },
+  "contentToastInputReplaced": {
+    "message": "訳文に置換しました"
+  },
+  "contentTitleAudioAsr": {
+    "message": "音声文字起こし"
+  },
+  "contentTitleVideoExtract": {
+    "message": "動画から音声抽出"
+  },
+  "contentStatusExtractingAudio": {
+    "message": "音声トラックを抽出中..."
+  },
+  "contentMsgExtractedAudioFile": {
+    "message": "音声ファイルを抽出しました：{0}"
+  },
+  "contentBarBilingual": {
+    "message": "対訳"
+  },
+  "contentBarReplace": {
+    "message": "訳文のみ"
+  },
+  "contentBarRestore": {
+    "message": "元に戻す"
+  },
+  "contentPageNoText": {
+    "message": "翻訳可能なテキストが見つかりません"
+  },
+  "contentPageProgress": {
+    "message": "ページ翻訳 {0}/{1}"
+  },
+  "contentPageFailed": {
+    "message": "ページ翻訳に失敗しました"
+  },
+  "contentPageDone": {
+    "message": "{0} 件を翻訳しました"
+  },
+  "contentPageAudioLabel": {
+    "message": "ウェブ音声 #{0}"
+  },
+  "contentAudioLinkFallback": {
+    "message": "音声リンク"
+  },
+  "contentPageVideoLabel": {
+    "message": "ウェブ動画 #{0}"
+  },
+  "popupCropTitle": {
+    "message": "認識範囲を選択"
+  },
+  "popupCropTip": {
+    "message": "画像上でドラッグして範囲を選択するか、画像全体を認識します"
+  },
+  "popupCropFullBadge": {
+    "message": "全体"
+  },
+  "popupCropFullBtn": {
+    "message": "画像全体を認識"
+  },
+  "popupCropConfirmBtn": {
+    "message": "認識する"
+  },
+  "cropBtnClear": {
+    "message": "選択解除"
+  },
+  "cropBtnChooseNew": {
+    "message": "画像を変更"
+  },
+  "cropNoImageHint": {
+    "message": "ローカル画像をドロップまたは選択して認識範囲を指定してください。"
+  },
+  "cropResultTitle": {
+    "message": "OCR 結果"
+  },
+  "cropTranslationTitle": {
+    "message": "翻訳結果"
+  },
+  "cropSplitModeLabel": {
+    "message": "分割単位"
+  },
+  "cropSplitBlock": {
+    "message": "ブロック"
+  },
+  "cropSplitWord": {
+    "message": "単語"
+  },
+  "cropSplitChar": {
+    "message": "1文字"
+  },
+  "cropSelectAll": {
+    "message": "全選択"
+  },
+  "cropClearSel": {
+    "message": "解除"
+  },
+  "cropSelectedCount": {
+    "message": "{0} 件選択中"
+  }
+}

@@ -23,7 +23,18 @@ FILES=(
   options.js
   mic-permission.html
   mic-permission.js
+  ocr-crop.html
+  ocr-crop.css
+  ocr-crop.js
+  shared/crop_store.js
+  shared/i18n.js
   shared/protocol.js
+  _locales/en/messages.json
+  _locales/zh_CN/messages.json
+  _locales/zh_TW/messages.json
+  _locales/ja/messages.json
+  _locales/de/messages.json
+  _locales/fr/messages.json
   icons/icon16.png
   icons/icon48.png
   icons/icon128.png

@@ -1,4 +1,4 @@
-# XFileSuite Helper
+# XFileSuite (Chrome Extension)
 
 Official Manifest V3 Chrome extension for **[XFileSuite](https://xfilesuite.com)** — an all-in-one local file workbench for images, PDFs, documents, audio, video, and subtitles.
 
@@ -44,7 +44,15 @@ This extension connects exclusively to your local XFileSuite macOS desktop app o
 
 ## Installation & Pairing
 
-1. Clone or download this repository:
+### Option A: Download Release ZIP (Recommended)
+
+1. Download **[`xfilesuite-helper-latest.zip`](https://github.com/XFileSuite/XFileSuiteChromeExtension/releases/latest/download/xfilesuite-helper-latest.zip)** (or browse all versions on [GitHub Releases](https://github.com/XFileSuite/XFileSuiteChromeExtension/releases)).
+2. **Unzip** it to a permanent folder (do not delete the folder after loading).
+3. Open `chrome://extensions/`, enable **Developer mode**, click **Load unpacked**, and select the unzipped folder.
+
+### Option B: Clone from Source
+
+1. Clone this repository:
    ```bash
    git clone https://github.com/XFileSuite/XFileSuiteChromeExtension.git
    ```
@@ -52,7 +60,7 @@ This extension connects exclusively to your local XFileSuite macOS desktop app o
 3. Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the cloned `XFileSuiteChromeExtension` directory.
 5. Open XFileSuite on macOS → **Settings → Browser Extension** → enable the service, then copy the **Service URL** (default `http://127.0.0.1:47890`) and **Pairing Token**.
-6. Click the **XFileSuite Helper** icon in Chrome → `⚙` (**Options**), paste the Service URL and Pairing Token, click **Save Settings**, then **Test Connection**.
+6. Click the **XFileSuite** icon in Chrome → `⚙` (**Options**), paste the Service URL and Pairing Token, click **Save Settings**, then **Test Connection**.
 
 *(Optional)* You can paste the extension ID shown in `chrome://extensions/` into XFileSuite's **Allowed Extension ID** field to restrict access solely to this extension.
 

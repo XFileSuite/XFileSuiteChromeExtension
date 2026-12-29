@@ -1,0 +1,929 @@
+{
+  "extShortName": {
+    "message": "XFileSuite"
+  },
+  "extName": {
+    "message": "XFileSuite - 本地离线翻译与截图 OCR"
+  },
+  "extDescription": {
+    "message": "配合 XFileSuite 多格式文件工作台本地服务，提供网页划词翻译、区域截图 OCR、音频识别与视频提取音频能力。"
+  },
+  "cmdRegionOcr": {
+    "message": "区域截图 OCR 识别"
+  },
+  "cmdTranslateSelection": {
+    "message": "翻译当前选中文字"
+  },
+  "cmdTranslateInput": {
+    "message": "翻译当前输入框内容"
+  },
+  "langAutoBrowser": {
+    "message": "跟随浏览器语言"
+  },
+  "langAutoDetect": {
+    "message": "自动检测"
+  },
+  "ocrLangAuto": {
+    "message": "自动识别"
+  },
+  "ocrLangCjk": {
+    "message": "中文 / 日文 / 英文（CJK）"
+  },
+  "ocrLangLatin": {
+    "message": "拉丁语系（英/法/德/西）"
+  },
+  "commonCopy": {
+    "message": "复制"
+  },
+  "commonCopied": {
+    "message": "已复制"
+  },
+  "commonCopyFailed": {
+    "message": "复制失败"
+  },
+  "commonFailed": {
+    "message": "失败"
+  },
+  "commonRetry": {
+    "message": "重试"
+  },
+  "commonUndo": {
+    "message": "撤销"
+  },
+  "commonDelete": {
+    "message": "删除"
+  },
+  "commonSettings": {
+    "message": "设置"
+  },
+  "commonSwapLanguages": {
+    "message": "互换源语言与目标语言"
+  },
+  "commonUnknown": {
+    "message": "未知"
+  },
+  "errInvalidBaseUrl": {
+    "message": "本地服务地址格式无效，请输入如 http://127.0.0.1:47890。"
+  },
+  "errLoopbackOnly": {
+    "message": "为保护隐私与配对 Token，本地服务地址仅支持 http://127.0.0.1 或 http://localhost。"
+  },
+  "errRequestFailed": {
+    "message": "请求失败"
+  },
+  "errUnauthorized": {
+    "message": "Token 无效或已过期，请在设置中重新配对。"
+  },
+  "errOpenSettings": {
+    "message": "打开设置"
+  },
+  "errVipRequired": {
+    "message": "此功能需要 XFileSuite VIP 权限。"
+  },
+  "errUpgradeVip": {
+    "message": "前往开通 VIP"
+  },
+  "errModelNotInstalled": {
+    "message": "本地 AI 模型尚未下载，请先在 XFileSuite 中下载。"
+  },
+  "errDownloadModel": {
+    "message": "前往下载模型"
+  },
+  "errAppUnreachable": {
+    "message": "无法连接到 XFileSuite 本地服务，请确认 App 已启动并开启扩展服务。"
+  },
+  "errLaunchApp": {
+    "message": "启动 XFileSuite"
+  },
+  "errRequestTimeout": {
+    "message": "请求超时，请稍后重试。"
+  },
+  "errJobFailed": {
+    "message": "后台任务执行失败。"
+  },
+  "errJobTimeout": {
+    "message": "任务处理超时，请稍后在 XFileSuite 中查看。"
+  },
+  "errNoTextToTranslate": {
+    "message": "没有可翻译的文本。"
+  },
+  "errNoContentToTranslate": {
+    "message": "没有可翻译的内容。"
+  },
+  "errNoImageData": {
+    "message": "未获取到图片数据。"
+  },
+  "errNoAudioSource": {
+    "message": "请先选择音频文件或录制语音。"
+  },
+  "errNoVideoSource": {
+    "message": "请先选择视频文件或网页视频。"
+  },
+  "errNoFileData": {
+    "message": "未获取到文件数据。"
+  },
+  "errInvalidImageUrl": {
+    "message": "图片地址无效，请改用「区域截图 OCR」（Alt+Shift+O）。"
+  },
+  "errUnsupportedImageProtocol": {
+    "message": "不支持该图片协议，请改用「区域截图 OCR」（Alt+Shift+O）。"
+  },
+  "errImageFetchTimeout": {
+    "message": "拉取图片超时，请改用「区域截图 OCR」（Alt+Shift+O）框选识别。"
+  },
+  "errImageFetchBlocked": {
+    "message": "该网站限制直接读取图片，请改用「区域截图 OCR」（Alt+Shift+O）框选识别。"
+  },
+  "errImageFetchHttp": {
+    "message": "拉取图片失败（HTTP {0}），可改用「区域截图 OCR」（Alt+Shift+O）框选识别。"
+  },
+  "errImageTooLargeMax": {
+    "message": "图片过大（超过 {0} MB），请改用「区域截图 OCR」。"
+  },
+  "errPolicyRestricted": {
+    "message": "根据浏览器商店政策，不支持直接提取该站点媒体，请使用本地文件。"
+  },
+  "errUnknownMessage": {
+    "message": "未知消息类型"
+  },
+  "errExtensionComm": {
+    "message": "扩展通信失败"
+  },
+  "errNoResponse": {
+    "message": "无响应"
+  },
+  "errContextInvalidated": {
+    "message": "扩展已更新或重新加载，请刷新当前网页后再试。"
+  },
+  "menuTranslateSelection": {
+    "message": "使用 XFileSuite 翻译选中文字"
+  },
+  "menuTranslateInput": {
+    "message": "使用 XFileSuite 翻译此输入框（Alt+Shift+E）"
+  },
+  "menuTranslatePageBilingual": {
+    "message": "使用 XFileSuite 全文翻译此网页（双语对照）"
+  },
+  "menuTranslatePageReplace": {
+    "message": "使用 XFileSuite 全文翻译此网页（替换原文）"
+  },
+  "menuOcrImage": {
+    "message": "使用 XFileSuite OCR 识别图片文字"
+  },
+  "menuOpenImageInApp": {
+    "message": "用 XFileSuite 打开处理此图片"
+  },
+  "menuOcrRegion": {
+    "message": "使用 XFileSuite 框选截图 OCR"
+  },
+  "menuOcrRegionTranslate": {
+    "message": "使用 XFileSuite 框选截图翻译"
+  },
+  "menuAsrAudio": {
+    "message": "使用 XFileSuite 语音识别此音频"
+  },
+  "menuExtractVideo": {
+    "message": "使用 XFileSuite 提取此视频音频"
+  },
+  "optionsPageTitle": {
+    "message": "XFileSuite 设置"
+  },
+  "optionsSubtitle": {
+    "message": "连接本机 XFileSuite 桌面端，安全启用离线翻译、OCR、语音识别与视频提取音频"
+  },
+  "optionsNoticeTitle": {
+    "message": "使用前提：本扩展必须配合 XFileSuite macOS 桌面端 App 才能工作"
+  },
+  "optionsNoticeDesc": {
+    "message": "所有翻译、OCR 识别、语音转写与视频音轨提取均由本机运行的 XFileSuite 离线完成（需 VIP 权限），不会将你的网页文字或媒体上传到第三方云端。"
+  },
+  "optionsDownloadApp": {
+    "message": "前往官网下载 XFileSuite"
+  },
+  "optionsViewHelp": {
+    "message": "查看配对帮助 ↓"
+  },
+  "optionsConnectionTitle": {
+    "message": "连接与偏好设置"
+  },
+  "optionsBaseUrlLabel": {
+    "message": "本地服务地址"
+  },
+  "optionsBaseUrlHint": {
+    "message": "默认 <code>http://127.0.0.1:47890</code>，若在 App 中修改了端口请同步更新。"
+  },
+  "optionsTokenLabel": {
+    "message": "配对 Token"
+  },
+  "optionsTokenPlaceholder": {
+    "message": "从 XFileSuite「设置 → 浏览器扩展」中复制"
+  },
+  "optionsTokenHint": {
+    "message": "仅保存在本机浏览器中，用于防止其他网页未经授权调用本地服务。"
+  },
+  "optionsUiLanguageLabel": {
+    "message": "界面语言"
+  },
+  "optionsUiLanguageHint": {
+    "message": "切换后立即作用于设置页、弹窗、右键菜单与网页浮窗。"
+  },
+  "optionsSourceLangLabel": {
+    "message": "默认源语言"
+  },
+  "optionsTargetLangLabel": {
+    "message": "默认目标语言"
+  },
+  "optionsSelectionModeLabel": {
+    "message": "划词翻译模式"
+  },
+  "optionsSelectionIcon": {
+    "message": "划选后显示小图标（推荐）"
+  },
+  "optionsSelectionAuto": {
+    "message": "划选后自动弹出翻译"
+  },
+  "optionsSelectionOff": {
+    "message": "关闭自动划词提示"
+  },
+  "optionsOcrLangLabel": {
+    "message": "默认 OCR 识别语言"
+  },
+  "optionsSaveBtn": {
+    "message": "保存设置"
+  },
+  "optionsTestBtn": {
+    "message": "测试连接"
+  },
+  "optionsSavedHint": {
+    "message": "已保存"
+  },
+  "optionsSaveFailed": {
+    "message": "保存失败"
+  },
+  "optionsHealthIdle": {
+    "message": "点击「测试连接」，检测本地服务状态、VIP 权限与可用能力。"
+  },
+  "optionsHealthConnecting": {
+    "message": "正在连接..."
+  },
+  "optionsHealthSuccess": {
+    "message": "连接成功"
+  },
+  "optionsHealthVersion": {
+    "message": "服务版本：{0}"
+  },
+  "optionsHealthVip": {
+    "message": "VIP 状态：{0}"
+  },
+  "optionsHealthVipYes": {
+    "message": "已开通"
+  },
+  "optionsHealthVipNo": {
+    "message": "未开通"
+  },
+  "optionsHealthCaps": {
+    "message": "可用能力：{0}"
+  },
+  "optionsHealthCapsNone": {
+    "message": "未返回"
+  },
+  "optionsHealthFailed": {
+    "message": "连接失败"
+  },
+  "optionsHealthLoadFailed": {
+    "message": "读取配置失败"
+  },
+  "optionsSiteRulesTitle": {
+    "message": "站点偏好管理"
+  },
+  "optionsSiteRulesClearAll": {
+    "message": "全部清空"
+  },
+  "optionsSiteRulesDesc": {
+    "message": "在扩展弹窗中为单个网站设置的「访问时自动翻译」或「禁用划词」规则会显示在这里。"
+  },
+  "optionsSiteRulesEmpty": {
+    "message": "暂无自定义站点规则。"
+  },
+  "optionsSiteRuleOff": {
+    "message": "不自动翻译"
+  },
+  "optionsSiteRuleBilingual": {
+    "message": "自动双语对照"
+  },
+  "optionsSiteRuleReplace": {
+    "message": "自动全文替换"
+  },
+  "optionsSiteRuleDisableSel": {
+    "message": "禁用划词"
+  },
+  "optionsSiteRuleDeleteErr": {
+    "message": "删除规则失败"
+  },
+  "optionsSiteRuleClearErr": {
+    "message": "清空规则失败"
+  },
+  "optionsAboutTitle": {
+    "message": "关于 XFileSuite"
+  },
+  "optionsAboutDesc": {
+    "message": "多格式文件工作台（图片、PDF、文档、音视频与字幕），通过本地离线能力安全处理翻译、OCR 与语音识别，保护你的数据隐私。"
+  },
+  "optionsVisitWebsite": {
+    "message": "访问官网 / 下载 XFileSuite"
+  },
+  "optionsTerms": {
+    "message": "服务条款"
+  },
+  "optionsPrivacy": {
+    "message": "隐私政策"
+  },
+  "optionsSupport": {
+    "message": "支持邮箱"
+  },
+  "optionsGuideTitle": {
+    "message": "使用帮助与配对步骤"
+  },
+  "optionsGuideDesc": {
+    "message": "首次使用请按以下 4 步完成桌面端 App 与浏览器扩展的配对："
+  },
+  "optionsStep1Title": {
+    "message": "安装并启动 XFileSuite macOS 桌面端"
+  },
+  "optionsStep1Desc": {
+    "message": "若尚未安装，请前往 <a href=\"https://xfilesuite.com\" target=\"_blank\" rel=\"noopener noreferrer\">xfilesuite.com</a> 下载，并保持 App 在后台运行。"
+  },
+  "optionsStep2Title": {
+    "message": "开启本地浏览器扩展服务"
+  },
+  "optionsStep2Desc": {
+    "message": "打开 XFileSuite → <strong>设置 → 浏览器扩展</strong>，开启「启用浏览器扩展服务」，确认顶部状态显示为「运行中」。"
+  },
+  "optionsStep3Title": {
+    "message": "填入服务地址与配对 Token"
+  },
+  "optionsStep3Desc": {
+    "message": "在 App 中分别复制「服务地址」与「配对 Token」，粘贴到上方输入框后点击「保存设置」。"
+  },
+  "optionsStep4Title": {
+    "message": "测试连接并开始使用"
+  },
+  "optionsStep4Desc": {
+    "message": "点击上方「测试连接」，看到「连接成功」及 VIP 状态后即可在网页中正常使用。"
+  },
+  "optionsShortcutsTitle": {
+    "message": "功能与快捷键速查"
+  },
+  "optionsScTranslateTitle": {
+    "message": "划词翻译"
+  },
+  "optionsScTranslateDesc": {
+    "message": "在任意网页拖选文字点击「译」图标，或使用右键菜单 / 快捷键翻译当前选区。"
+  },
+  "optionsScOcrTitle": {
+    "message": "区域截图 OCR"
+  },
+  "optionsScOcrDesc": {
+    "message": "全屏拖拽框选任意网页区域识别文字，支持一键复制或直接翻译识别结果。"
+  },
+  "optionsScMediaTitle": {
+    "message": "右键图片 / 音频 / 视频"
+  },
+  "optionsScMediaDesc": {
+    "message": "在网页媒体上右键即可快速发起 OCR 识别、语音转写或提取音轨。"
+  },
+  "optionsTagContextMenu": {
+    "message": "右键菜单"
+  },
+  "optionsScPopupTitle": {
+    "message": "网页音视频探测与录音"
+  },
+  "optionsScPopupDesc": {
+    "message": "点击工具栏插件图标，可在弹窗中直接选择当前网页探测到的音视频，或使用麦克风录音转写。"
+  },
+  "optionsTagPopup": {
+    "message": "插件弹窗"
+  },
+  "optionsShortcutsFootnote": {
+    "message": "如需自定义快捷键，请在 Chrome 地址栏打开 <code>chrome://extensions/shortcuts</code> 进行修改。"
+  },
+  "optionsFaqTitle": {
+    "message": "常见问题（FAQ）"
+  },
+  "optionsFaq1Q": {
+    "message": "提示「无法连接到 XFileSuite 本地服务」怎么办？"
+  },
+  "optionsFaq1A": {
+    "message": "请逐项确认：① XFileSuite 桌面端正在运行且未退出；② 已在 App「设置 → 浏览器扩展」中开启服务；③ 本页填写的端口与 App 一致（默认 47890）；④ 若在 App 中设置了「允许的扩展 ID」，请确认与当前插件 ID 一致。"
+  },
+  "optionsFaq2Q": {
+    "message": "为什么提示需要 VIP 或离线模型未下载？"
+  },
+  "optionsFaq2A": {
+    "message": "浏览器扩展共享 XFileSuite 的 VIP 权益与本地 AI 模型。请在 App 内开通 VIP，或前往 App「设置 → 模型管理」下载 PP-OCRv5（图片识别）与语音识别模型；文字翻译在 macOS 15+ 直接使用系统离线翻译框架。"
+  },
+  "optionsFaq3Q": {
+    "message": "为什么在 chrome:// 或 Chrome 应用商店页面无法划词或截图？"
+  },
+  "optionsFaq3A": {
+    "message": "出于浏览器安全限制，Chrome 禁止任何扩展向内置系统页、新标签页或扩展商店注入脚本。请在普通 <code>http://</code> 或 <code>https://</code> 网页上使用，并在更新插件后刷新一次页面。"
+  },
+  "optionsFaq4Q": {
+    "message": "我的网页数据安全吗？会上传到云端吗？"
+  },
+  "optionsFaq4A": {
+    "message": "不会。本扩展仅向本机回环地址 <code>127.0.0.1</code> 通信，并通过你配置的配对 Token 进行鉴权，所有文本、图片与音视频均由本地 XFileSuite 离线处理。"
+  },
+  "popupStatusChecking": {
+    "message": "检测中..."
+  },
+  "popupStatusConnectedVip": {
+    "message": "已连接 · VIP"
+  },
+  "popupStatusConnectedNoVip": {
+    "message": "已连接 · 非 VIP"
+  },
+  "popupStatusDisconnected": {
+    "message": "未连接 App"
+  },
+  "popupStatusTitle": {
+    "message": "点击打开设置"
+  },
+  "popupTabTranslate": {
+    "message": "翻译"
+  },
+  "popupTabOcr": {
+    "message": "截图 OCR"
+  },
+  "popupTabToolbox": {
+    "message": "工具箱"
+  },
+  "popupPageTransTitle": {
+    "message": "网页翻译"
+  },
+  "popupSourceLangTitle": {
+    "message": "源语言"
+  },
+  "popupTargetLangTitle": {
+    "message": "目标语言"
+  },
+  "popupBtnBilingual": {
+    "message": "双语对照"
+  },
+  "popupBtnReplace": {
+    "message": "全文替换"
+  },
+  "popupBtnRestore": {
+    "message": "恢复原文"
+  },
+  "popupSiteDisableSelection": {
+    "message": "禁用划词"
+  },
+  "popupSiteAutoTranslate": {
+    "message": "访问时自动翻译"
+  },
+  "popupOptOff": {
+    "message": "关闭"
+  },
+  "popupTextSelectionTitle": {
+    "message": "文本与划词"
+  },
+  "popupSelModeTitle": {
+    "message": "划词模式"
+  },
+  "popupSelModeIcon": {
+    "message": "划词：图标"
+  },
+  "popupSelModeAuto": {
+    "message": "划词：自动"
+  },
+  "popupSelModeOff": {
+    "message": "划词：关闭"
+  },
+  "popupTranslatePlaceholder": {
+    "message": "输入或粘贴要翻译的文字..."
+  },
+  "popupBtnTranslate": {
+    "message": "翻译"
+  },
+  "popupBtnCopyTranslation": {
+    "message": "复制"
+  },
+  "popupCheckLineByLine": {
+    "message": "逐行对照"
+  },
+  "popupTranslateResultPlaceholder": {
+    "message": "译文将显示在这里"
+  },
+  "popupOcrLangLabel": {
+    "message": "识别语言"
+  },
+  "popupOcrAutoTranslate": {
+    "message": "截图后自动翻译"
+  },
+  "popupBtnRegionOcr": {
+    "message": "框选网页截图 OCR（Alt+Shift+O）"
+  },
+  "popupOcrFileDefault": {
+    "message": "或选择 / 拖拽本地图片识别"
+  },
+  "popupBtnRecognizeImage": {
+    "message": "识别图片"
+  },
+  "popupOcrResultPlaceholder": {
+    "message": "OCR 识别结果将显示在这里"
+  },
+  "popupBtnCopyTsv": {
+    "message": "复制 TSV"
+  },
+  "popupBtnExportCsv": {
+    "message": "导出 CSV"
+  },
+  "popupBtnExportTsv": {
+    "message": "导出 TSV"
+  },
+  "popupBtnTranslateResultLink": {
+    "message": "一键翻译识别结果 →"
+  },
+  "popupToolAudio": {
+    "message": "音频转写"
+  },
+  "popupToolVideo": {
+    "message": "视频提音"
+  },
+  "popupStepSelectSource": {
+    "message": "选择来源"
+  },
+  "popupAudioFileDefault": {
+    "message": "选择或拖拽音频文件"
+  },
+  "popupBtnStartRecord": {
+    "message": "开始录音"
+  },
+  "popupBtnStopRecord": {
+    "message": "停止录音"
+  },
+  "popupPageAudioDefault": {
+    "message": "或选择当前网页探测到的音频"
+  },
+  "popupRefreshAudiosTitle": {
+    "message": "刷新网页音频"
+  },
+  "popupCheckExportSrt": {
+    "message": "生成 SRT 字幕"
+  },
+  "popupCheckBilingualSrt": {
+    "message": "双语字幕"
+  },
+  "popupBtnStartTranscribe": {
+    "message": "开始语音识别"
+  },
+  "popupLabelResult": {
+    "message": "识别结果"
+  },
+  "popupBtnDownloadSrt": {
+    "message": "下载 SRT"
+  },
+  "popupAudioResultPlaceholder": {
+    "message": "识别结果将显示在这里"
+  },
+  "popupVideoFileDefault": {
+    "message": "选择或拖拽本地视频文件"
+  },
+  "popupPageVideoDefault": {
+    "message": "或选择当前网页探测到的视频"
+  },
+  "popupRefreshVideosTitle": {
+    "message": "刷新网页视频"
+  },
+  "popupLabelFormat": {
+    "message": "格式"
+  },
+  "popupCheckAutoTranscribe": {
+    "message": "自动转写"
+  },
+  "popupBtnExtractAudio": {
+    "message": "开始提取音频"
+  },
+  "popupLabelProcessResult": {
+    "message": "处理结果"
+  },
+  "popupBtnDownloadAudio": {
+    "message": "下载音频"
+  },
+  "popupVideoResultPlaceholder": {
+    "message": "提取状态与转写文本将显示在这里"
+  },
+  "popupFooterBrand": {
+    "message": "XFileSuite · 多格式文件工作台"
+  },
+  "popupFooterWebsite": {
+    "message": "访问官网"
+  },
+  "popupFooterPrivacy": {
+    "message": "隐私政策"
+  },
+  "errReadFileFailed": {
+    "message": "读取文件失败"
+  },
+  "errProtectedPageTranslate": {
+    "message": "当前页面为浏览器系统页或受保护页面，无法执行全文翻译。"
+  },
+  "errProtectedPageOcr": {
+    "message": "当前页面为浏览器系统页或受保护页面，无法截图识别，请在普通网页中使用。"
+  },
+  "errEnterTextToTranslate": {
+    "message": "请先输入要翻译的文字。"
+  },
+  "statusTranslatingLineByLine": {
+    "message": "正在逐行翻译..."
+  },
+  "errLineTranslateFailed": {
+    "message": "逐行翻译失败"
+  },
+  "statusTranslating": {
+    "message": "正在翻译..."
+  },
+  "errTranslateFailed": {
+    "message": "翻译失败"
+  },
+  "errImageOver20MB": {
+    "message": "图片体积超过 20 MB 限制，请压缩后再试。"
+  },
+  "errSelectImageFirst": {
+    "message": "请先选择或拖拽一张图片，或点击上方框选网页截图。"
+  },
+  "statusRecognizingImage": {
+    "message": "正在识别图片文字..."
+  },
+  "errOcrFailed": {
+    "message": "OCR 识别失败"
+  },
+  "msgNoTextRecognized": {
+    "message": "未识别到文本内容。"
+  },
+  "errReadImageFailed": {
+    "message": "读取图片失败"
+  },
+  "errAudioOver45MB": {
+    "message": "音频体积超过 45 MB 限制，请截取后再试。"
+  },
+  "errSelectAudioFirst": {
+    "message": "请先选择音频文件、网页音频或录制一段语音。"
+  },
+  "statusTranscribing": {
+    "message": "正在提交音频并识别..."
+  },
+  "errAsrFailed": {
+    "message": "语音识别失败"
+  },
+  "errReadAudioFailed": {
+    "message": "读取音频失败"
+  },
+  "msgMicPermissionOpened": {
+    "message": "Chrome 不允许在弹窗内直接授权麦克风，已打开授权页面。请在该页点击「允许」后回到此处重试。"
+  },
+  "msgRecordedFile": {
+    "message": "已录制：{0}"
+  },
+  "errNoMicDevice": {
+    "message": "未检测到可用麦克风设备。"
+  },
+  "errVideoOver70MB": {
+    "message": "视频体积超过 70 MB 限制，请剪辑或改用 XFileSuite 桌面端直接打开。"
+  },
+  "errSelectVideoFirst": {
+    "message": "请先选择本地视频文件或网页视频。"
+  },
+  "statusExtractingVideo": {
+    "message": "正在提交视频并提取音轨..."
+  },
+  "errReadVideoFailed": {
+    "message": "读取视频失败"
+  },
+  "errExtractAudioFailed": {
+    "message": "提取音频失败"
+  },
+  "msgExtractedFile": {
+    "message": "已提取：{0}"
+  },
+  "msgDurationSec": {
+    "message": "时长：{0}s"
+  },
+  "errInitFailed": {
+    "message": "初始化失败，请重新打开弹窗。"
+  },
+  "micPageTitle": {
+    "message": "授予麦克风权限 - XFileSuite"
+  },
+  "micHeading": {
+    "message": "授予麦克风权限"
+  },
+  "micDesc": {
+    "message": "Chrome 不允许在扩展弹窗内直接弹出麦克风授权框。请在此页面完成一次授权，之后即可在插件弹窗的“音频识别”中正常录音。"
+  },
+  "micStatusReady": {
+    "message": "准备请求麦克风权限..."
+  },
+  "micBtnGrant": {
+    "message": "授予麦克风权限"
+  },
+  "micStatusPrompting": {
+    "message": "请在浏览器弹出的提示中点击「允许」..."
+  },
+  "micStatusGranted": {
+    "message": "麦克风权限已授予！现在可以关闭此标签页，回到插件弹窗开始录音。"
+  },
+  "micBtnGranted": {
+    "message": "已授权"
+  },
+  "micStatusNotFound": {
+    "message": "未检测到可用麦克风设备，请确认已连接麦克风后重试。"
+  },
+  "micStatusDenied": {
+    "message": "麦克风授权未通过。请检查 Chrome 地址栏左侧的权限设置，以及 macOS「系统设置 → 隐私与安全性 → 麦克风 → Google Chrome」。"
+  },
+  "contentIconLabel": {
+    "message": "译"
+  },
+  "contentIconTitle": {
+    "message": "使用 XFileSuite 翻译"
+  },
+  "contentActionFailed": {
+    "message": "操作失败"
+  },
+  "contentOpenApp": {
+    "message": "打开 XFileSuite"
+  },
+  "contentCardTitleTranslate": {
+    "message": "XFileSuite 翻译"
+  },
+  "contentModeParagraph": {
+    "message": "整段"
+  },
+  "contentModeLine": {
+    "message": "逐行"
+  },
+  "contentRetranslate": {
+    "message": "重新翻译"
+  },
+  "contentTranslateResult": {
+    "message": "翻译结果"
+  },
+  "contentErrLoadScreenshot": {
+    "message": "无法加载截图"
+  },
+  "contentErrSelectionTooSmall": {
+    "message": "选区过小，请重新框选。"
+  },
+  "contentOverlayTipTranslate": {
+    "message": "拖拽框选要识别并翻译的区域，按 Esc 取消"
+  },
+  "contentOverlayTipOcr": {
+    "message": "拖拽框选要识别文字的区域，按 Esc 取消"
+  },
+  "contentTitleCaptureTranslate": {
+    "message": "截图即翻译"
+  },
+  "contentTitleRegionOcr": {
+    "message": "区域截图 OCR"
+  },
+  "contentStatusCapturingTranslate": {
+    "message": "正在截取、识别并翻译..."
+  },
+  "contentStatusCapturingOcr": {
+    "message": "正在截取并识别文字..."
+  },
+  "contentErrCaptureFailed": {
+    "message": "截图失败"
+  },
+  "contentTitleRegionOcrTransFailed": {
+    "message": "区域截图 OCR（翻译失败）"
+  },
+  "contentTitleImageOcr": {
+    "message": "图片 OCR 识别"
+  },
+  "contentToastSendingApp": {
+    "message": "正在发送到 XFileSuite..."
+  },
+  "contentToastSendFailed": {
+    "message": "发送到 XFileSuite 失败"
+  },
+  "contentToastOpenedInApp": {
+    "message": "已在 XFileSuite 打开：{0}"
+  },
+  "contentImageFallback": {
+    "message": "图片"
+  },
+  "contentToastClickInput": {
+    "message": "请先点击一个输入框"
+  },
+  "contentToastNotEditable": {
+    "message": "当前焦点不是可编辑输入框"
+  },
+  "contentToastInputEmpty": {
+    "message": "输入框内容为空"
+  },
+  "contentToastTranslatingInput": {
+    "message": "正在翻译输入框内容..."
+  },
+  "contentToastInputFailed": {
+    "message": "输入框翻译失败"
+  },
+  "contentToastInputReplaced": {
+    "message": "已替换为译文"
+  },
+  "contentTitleAudioAsr": {
+    "message": "音频语音识别"
+  },
+  "contentTitleVideoExtract": {
+    "message": "视频提取音频"
+  },
+  "contentStatusExtractingAudio": {
+    "message": "正在提取音轨..."
+  },
+  "contentMsgExtractedAudioFile": {
+    "message": "已提取音频文件：{0}"
+  },
+  "contentBarBilingual": {
+    "message": "双语"
+  },
+  "contentBarReplace": {
+    "message": "仅译文"
+  },
+  "contentBarRestore": {
+    "message": "恢复原文"
+  },
+  "contentPageNoText": {
+    "message": "未找到可翻译文本"
+  },
+  "contentPageProgress": {
+    "message": "全文翻译 {0}/{1}"
+  },
+  "contentPageFailed": {
+    "message": "全文翻译失败"
+  },
+  "contentPageDone": {
+    "message": "已翻译 {0} 段"
+  },
+  "contentPageAudioLabel": {
+    "message": "网页音频 #{0}"
+  },
+  "contentAudioLinkFallback": {
+    "message": "音频链接"
+  },
+  "contentPageVideoLabel": {
+    "message": "网页视频 #{0}"
+  },
+  "popupCropTitle": {
+    "message": "选择识别区域"
+  },
+  "popupCropTip": {
+    "message": "在图片上拖拽框选识别区域，或直接识别全图"
+  },
+  "popupCropFullBadge": {
+    "message": "全图"
+  },
+  "popupCropFullBtn": {
+    "message": "识别全图"
+  },
+  "popupCropConfirmBtn": {
+    "message": "确认识别"
+  },
+  "cropBtnClear": {
+    "message": "清除选区"
+  },
+  "cropBtnChooseNew": {
+    "message": "更换图片"
+  },
+  "cropNoImageHint": {
+    "message": "请拖入或选择一张本地图片以框选识别区域。"
+  },
+  "cropResultTitle": {
+    "message": "识别结果"
+  },
+  "cropTranslationTitle": {
+    "message": "翻译结果"
+  },
+  "cropSplitModeLabel": {
+    "message": "拆分方式"
+  },
+  "cropSplitBlock": {
+    "message": "分块"
+  },
+  "cropSplitWord": {
+    "message": "分词"
+  },
+  "cropSplitChar": {
+    "message": "单字"
+  },
+  "cropSelectAll": {
+    "message": "全选"
+  },
+  "cropClearSel": {
+    "message": "清空"
+  },
+  "cropSelectedCount": {
+    "message": "已选 {0} 项"
+  }
+}

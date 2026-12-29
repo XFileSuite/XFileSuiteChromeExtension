@@ -1,17 +1,17 @@
 # Chrome Web Store Submission Kit
 
-本文档提供 **XFileSuite Helper** 提交 Chrome Web Store 审核时可直接复制使用的中英文文案、权限理由与隐私合规说明。
+本文档提供 **XFileSuite** 提交 Chrome Web Store 审核时可直接复制使用的中英文文案、权限理由与隐私合规说明。
 
 ---
 
 ## 1. Store Listing（商店列表）
 
 ### English
-- **Name**: `XFileSuite Helper`
+- **Name**: `XFileSuite - Offline Translate & OCR`
 - **Summary (≤ 132 chars)**: `Local companion for XFileSuite macOS app: on-device selection translation, region OCR, audio transcription & audio track extraction.`
 - **Description**:
 ```text
-XFileSuite Helper is the official local companion extension for the XFileSuite macOS desktop application (https://xfilesuite.com).
+XFileSuite is the official local companion extension for the XFileSuite macOS desktop application (https://xfilesuite.com).
 
 All processing runs locally on your Mac through XFileSuite's loopback server (127.0.0.1). Your selected text, screenshots, audio, and media files are never uploaded to third-party cloud servers.
 
@@ -30,7 +30,7 @@ Note: In compliance with Chrome Web Store policies, media extraction from YouTub
 ```
 
 ### 中文
-- **名称**：`XFileSuite Helper`
+- **名称**：`XFileSuite - 本地离线翻译与截图 OCR`
 - **简短说明**：`配合 XFileSuite macOS 桌面端使用，在浏览器内本地完成划词翻译、区域截图 OCR、音频识别与音轨提取。`
 - **详细说明**：参考 `README.md` 功能说明（**不要**宣传“下载网页视频”，统一表述为“提取音频与离线语音识别”）。
 
@@ -69,10 +69,10 @@ This extension acts as a local browser companion for the XFileSuite macOS deskto
 ### Suggested Addendum for `https://xfilesuite.com/privacy.html`
 
 **English:**
-> **XFileSuite Helper (Chrome Extension):** The extension communicates solely with your locally running XFileSuite macOS desktop application over loopback (`127.0.0.1`) using a user-configured pairing token. Webpage text, screenshots, audio, and media you explicitly choose to process are never transmitted to external servers, analytics services, or third parties.
+> **XFileSuite (Chrome Extension):** The extension communicates solely with your locally running XFileSuite macOS desktop application over loopback (`127.0.0.1`) using a user-configured pairing token. Webpage text, screenshots, audio, and media you explicitly choose to process are never transmitted to external servers, analytics services, or third parties.
 
 **中文：**
-> **XFileSuite Helper（Chrome 扩展）：** 本扩展仅通过本机回环地址（`127.0.0.1`）与用户本地运行的 XFileSuite macOS 桌面端应用通信，并使用用户配置的配对 Token 进行鉴权。你主动发起处理的网页文本、截图区域、音频与媒体文件不会上传至任何外部服务器、统计服务或第三方。
+> **XFileSuite（Chrome 扩展）：** 本扩展仅通过本机回环地址（`127.0.0.1`）与用户本地运行的 XFileSuite macOS 桌面端应用通信，并使用用户配置的配对 Token 进行鉴权。你主动发起处理的网页文本、截图区域、音频与媒体文件不会上传至任何外部服务器、统计服务或第三方。
 
 ---
 
@@ -81,7 +81,7 @@ This extension acts as a local browser companion for the XFileSuite macOS deskto
 > Paste into **Test instructions** in the Chrome Web Store Developer Dashboard (and attach a 30–60s screen recording demonstrating pairing, selection translation, and region OCR):
 
 ```text
-XFileSuite Helper is a companion extension for the XFileSuite macOS desktop application (https://xfilesuite.com). It has no standalone cloud backend and requires the macOS app to perform on-device processing.
+XFileSuite is a companion extension for the XFileSuite macOS desktop application (https://xfilesuite.com). It has no standalone cloud backend and requires the macOS app to perform on-device processing.
 
 To test with the macOS app:
 1. Install and launch XFileSuite on macOS (macOS 15+ recommended for Apple on-device Translation).

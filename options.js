@@ -1,12 +1,21 @@
 import {
+  UI_LANGUAGE_OPTIONS,
+  applyI18n,
+  initI18n,
+  t,
+} from "./shared/i18n.js";
+import {
   LANGUAGES,
-  OCR_LANGUAGES,
-  SOURCE_LANGUAGES,
   checkHealth,
   getConfig,
+  getOcrLanguages,
+  getSourceLanguages,
+  removeSiteRule,
   saveConfig,
+  validateLoopbackBaseUrl,
 } from "./shared/protocol.js";
 
+const uiLanguageSelect = document.getElementById("uiLanguageSelect");
 const baseUrlInput = document.getElementById("baseUrlInput");
 const tokenInput = document.getElementById("tokenInput");
 const sourceLangSelect = document.getElementById("sourceLangSelect");
@@ -17,10 +26,87 @@ const saveBtn = document.getElementById("saveBtn");
 const testBtn = document.getElementById("testBtn");
 const saveHint = document.getElementById("saveHint");
 const healthResult = document.getElementById("healthResult");
+const siteRulesList = document.getElementById("siteRulesList");
+const clearAllSiteRulesBtn = document.getElementById("clearAllSiteRulesBtn");
+
+let cachedSiteRules = {};
+let healthState = "idle"; // "idle" | "custom"
+
+function renderSiteRules(siteRules = {}) {
+  cachedSiteRules = siteRules || {};
+  const entries = Object.entries(cachedSiteRules);
+  if (!entries.length) {
+    siteRulesList.className = "site-rules-list muted";
+    siteRulesList.textContent = t("optionsSiteRulesEmpty");
+    clearAllSiteRulesBtn.disabled = true;
+    return;
+  }
+  clearAllSiteRulesBtn.disabled = false;
+  siteRulesList.className = "site-rules-list";
+  siteRulesList.innerHTML = "";
+  const autoLabels = {
+    off: t("optionsSiteRuleOff"),
+    bilingual: t("optionsSiteRuleBilingual"),
+    replace: t("optionsSiteRuleReplace"),
+  };
+  for (const [host, rule] of entries) {
+    const row = document.createElement("div");
+    row.className = "site-rule-item";
+    const info = document.createElement("div");
+    info.className = "site-rule-info";
+    const title = document.createElement("strong");
+    title.textContent = host;
+    const desc = document.createElement("span");
+    const parts = [autoLabels[rule?.autoPageTranslate] || autoLabels.off];
+    if (rule?.disableSelection) parts.push(t("optionsSiteRuleDisableSel"));
+    desc.textContent = parts.join(" · ");
+    info.append(title, desc);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "ghost-btn small";
+    delBtn.type = "button";
+    delBtn.textContent = t("commonDelete");
+    delBtn.addEventListener("click", async () => {
+      try {
+        await removeSiteRule(host);
+        const next = await getConfig();
+        renderSiteRules(next.siteRules);
+      } catch (err) {
+        healthState = "custom";
+        healthResult.className = "health-box err";
+        healthResult.textContent = err?.message || t("optionsSiteRuleDeleteErr");
+      }
+    });
+    row.append(info, delBtn);
+    siteRulesList.appendChild(row);
+  }
+}
+
+clearAllSiteRulesBtn.addEventListener("click", async () => {
+  try {
+    await saveConfig({ siteRules: {} });
+    renderSiteRules({});
+  } catch (err) {
+    healthState = "custom";
+    healthResult.className = "health-box err";
+    healthResult.textContent = err?.message || t("optionsSiteRuleClearErr");
+  }
+});
+
+function populateUiLanguages(selected) {
+  uiLanguageSelect.innerHTML = "";
+  for (const item of UI_LANGUAGE_OPTIONS) {
+    const opt = document.createElement("option");
+    opt.value = item.code;
+    opt.textContent = item.labelKey ? t(item.labelKey) : item.label;
+    if (item.code === selected) opt.selected = true;
+    uiLanguageSelect.appendChild(opt);
+  }
+}
 
 function populateLanguages(selectedSource, selectedTarget, selectedOcr) {
   sourceLangSelect.innerHTML = "";
-  for (const lang of SOURCE_LANGUAGES) {
+  for (const lang of getSourceLanguages()) {
     const opt = document.createElement("option");
     opt.value = lang.code;
     opt.textContent = lang.label;
@@ -36,7 +122,7 @@ function populateLanguages(selectedSource, selectedTarget, selectedOcr) {
     targetLangSelect.appendChild(opt);
   }
   ocrLangSelect.innerHTML = "";
-  for (const lang of OCR_LANGUAGES) {
+  for (const lang of getOcrLanguages()) {
     const opt = document.createElement("option");
     opt.value = lang.code;
     opt.textContent = lang.label;
@@ -47,7 +133,8 @@ function populateLanguages(selectedSource, selectedTarget, selectedOcr) {
 
 function readForm() {
   return {
-    baseUrl: baseUrlInput.value.trim().replace(/\/+$/, ""),
+    uiLanguage: uiLanguageSelect.value || "auto",
+    baseUrl: validateLoopbackBaseUrl(baseUrlInput.value),
     token: tokenInput.value.trim(),
     sourceLanguage: sourceLangSelect.value,
     targetLanguage: targetLangSelect.value,
@@ -56,15 +143,52 @@ function readForm() {
   };
 }
 
+uiLanguageSelect.addEventListener("change", async () => {
+  const nextUiLang = uiLanguageSelect.value || "auto";
+  const curSource = sourceLangSelect.value;
+  const curTarget = targetLangSelect.value;
+  const curOcr = ocrLangSelect.value;
+  const curSelMode = selectionModeSelect.value;
+  try {
+    await saveConfig({ uiLanguage: nextUiLang });
+    await initI18n(nextUiLang);
+    applyI18n(document);
+    populateUiLanguages(nextUiLang);
+    populateLanguages(curSource, curTarget, curOcr);
+    selectionModeSelect.value = curSelMode;
+    renderSiteRules(cachedSiteRules);
+    if (healthState === "idle") {
+      healthResult.className = "health-box muted";
+      healthResult.textContent = t("optionsHealthIdle");
+    }
+    saveHint.textContent = t("optionsSavedHint");
+    setTimeout(() => (saveHint.textContent = ""), 1600);
+  } catch (err) {
+    healthState = "custom";
+    healthResult.className = "health-box err";
+    healthResult.textContent = err?.message || t("optionsSaveFailed");
+  }
+});
+
 saveBtn.addEventListener("click", async () => {
-  await saveConfig(readForm());
-  saveHint.textContent = "已保存";
-  setTimeout(() => (saveHint.textContent = ""), 1600);
+  try {
+    const form = readForm();
+    baseUrlInput.value = form.baseUrl;
+    await saveConfig(form);
+    saveHint.textContent = t("optionsSavedHint");
+    setTimeout(() => (saveHint.textContent = ""), 1600);
+  } catch (err) {
+    saveHint.textContent = "";
+    healthState = "custom";
+    healthResult.className = "health-box err";
+    healthResult.textContent = err?.message || t("optionsSaveFailed");
+  }
 });
 
 testBtn.addEventListener("click", async () => {
+  healthState = "custom";
   healthResult.className = "health-box muted";
-  healthResult.textContent = "正在连接...";
+  healthResult.textContent = t("optionsHealthConnecting");
   try {
     const data = await checkHealth(readForm());
     const caps = data.capabilities || {};
@@ -74,25 +198,35 @@ testBtn.addEventListener("click", async () => {
       .join(", ");
     healthResult.className = "health-box ok";
     healthResult.textContent = [
-      "连接成功",
-      `服务版本：${data.version || "未知"}`,
-      `VIP 状态：${data.vip ? "已开通" : "未开通"}`,
-      `可用能力：${capList || "未返回"}`,
+      t("optionsHealthSuccess"),
+      t("optionsHealthVersion", data.version || t("commonUnknown")),
+      t("optionsHealthVip", data.vip ? t("optionsHealthVipYes") : t("optionsHealthVipNo")),
+      t("optionsHealthCaps", capList || t("optionsHealthCapsNone")),
     ].join("\n");
   } catch (err) {
     healthResult.className = "health-box err";
-    healthResult.textContent = err?.message || "连接失败";
+    healthResult.textContent = err?.message || t("optionsHealthFailed");
   }
 });
 
 (async () => {
-  const cfg = await getConfig();
-  baseUrlInput.value = cfg.baseUrl;
-  tokenInput.value = cfg.token;
-  populateLanguages(
-    cfg.sourceLanguage || "auto",
-    cfg.targetLanguage,
-    cfg.ocrLanguage || "auto"
-  );
-  selectionModeSelect.value = cfg.selectionMode;
+  try {
+    const cfg = await getConfig();
+    await initI18n(cfg.uiLanguage || "auto");
+    applyI18n(document);
+    populateUiLanguages(cfg.uiLanguage || "auto");
+    baseUrlInput.value = cfg.baseUrl;
+    tokenInput.value = cfg.token;
+    populateLanguages(
+      cfg.sourceLanguage || "auto",
+      cfg.targetLanguage,
+      cfg.ocrLanguage || "auto"
+    );
+    selectionModeSelect.value = cfg.selectionMode;
+    renderSiteRules(cfg.siteRules);
+  } catch (err) {
+    healthState = "custom";
+    healthResult.className = "health-box err";
+    healthResult.textContent = err?.message || t("optionsHealthLoadFailed");
+  }
 })();

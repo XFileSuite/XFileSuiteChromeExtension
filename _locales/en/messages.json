@@ -1,0 +1,929 @@
+{
+  "extShortName": {
+    "message": "XFileSuite"
+  },
+  "extName": {
+    "message": "XFileSuite - Offline Translate & OCR"
+  },
+  "extDescription": {
+    "message": "Connects to the local XFileSuite desktop service for webpage selection translation, region screenshot OCR, speech transcription, and video audio extraction."
+  },
+  "cmdRegionOcr": {
+    "message": "Capture region for OCR"
+  },
+  "cmdTranslateSelection": {
+    "message": "Translate selected text"
+  },
+  "cmdTranslateInput": {
+    "message": "Translate active input field"
+  },
+  "langAutoBrowser": {
+    "message": "Follow browser language"
+  },
+  "langAutoDetect": {
+    "message": "Auto detect"
+  },
+  "ocrLangAuto": {
+    "message": "Auto detect"
+  },
+  "ocrLangCjk": {
+    "message": "Chinese / Japanese / English (CJK)"
+  },
+  "ocrLangLatin": {
+    "message": "Latin scripts (EN/FR/DE/ES)"
+  },
+  "commonCopy": {
+    "message": "Copy"
+  },
+  "commonCopied": {
+    "message": "Copied"
+  },
+  "commonCopyFailed": {
+    "message": "Copy failed"
+  },
+  "commonFailed": {
+    "message": "Failed"
+  },
+  "commonRetry": {
+    "message": "Retry"
+  },
+  "commonUndo": {
+    "message": "Undo"
+  },
+  "commonDelete": {
+    "message": "Delete"
+  },
+  "commonSettings": {
+    "message": "Settings"
+  },
+  "commonSwapLanguages": {
+    "message": "Swap source and target languages"
+  },
+  "commonUnknown": {
+    "message": "Unknown"
+  },
+  "errInvalidBaseUrl": {
+    "message": "Invalid local service URL. Example: http://127.0.0.1:47890"
+  },
+  "errLoopbackOnly": {
+    "message": "For your privacy and token security, only http://127.0.0.1 or http://localhost is allowed."
+  },
+  "errRequestFailed": {
+    "message": "Request failed"
+  },
+  "errUnauthorized": {
+    "message": "Invalid or expired token. Please pair again in Settings."
+  },
+  "errOpenSettings": {
+    "message": "Open Settings"
+  },
+  "errVipRequired": {
+    "message": "This feature requires XFileSuite VIP."
+  },
+  "errUpgradeVip": {
+    "message": "Upgrade to VIP"
+  },
+  "errModelNotInstalled": {
+    "message": "The local AI model is not installed. Please download it in XFileSuite."
+  },
+  "errDownloadModel": {
+    "message": "Download Model"
+  },
+  "errAppUnreachable": {
+    "message": "Cannot reach the local XFileSuite service. Make sure the app is running with the extension service enabled."
+  },
+  "errLaunchApp": {
+    "message": "Launch XFileSuite"
+  },
+  "errRequestTimeout": {
+    "message": "Request timed out. Please try again later."
+  },
+  "errJobFailed": {
+    "message": "Background job failed."
+  },
+  "errJobTimeout": {
+    "message": "Processing timed out. Check XFileSuite later."
+  },
+  "errNoTextToTranslate": {
+    "message": "No text to translate."
+  },
+  "errNoContentToTranslate": {
+    "message": "No content to translate."
+  },
+  "errNoImageData": {
+    "message": "No image data available."
+  },
+  "errNoAudioSource": {
+    "message": "Please select an audio file or record speech first."
+  },
+  "errNoVideoSource": {
+    "message": "Please select a video file or a webpage video first."
+  },
+  "errNoFileData": {
+    "message": "No file data available."
+  },
+  "errInvalidImageUrl": {
+    "message": "Invalid image URL. Please use Region Screenshot OCR (Alt+Shift+O) instead."
+  },
+  "errUnsupportedImageProtocol": {
+    "message": "Unsupported image protocol. Please use Region Screenshot OCR (Alt+Shift+O) instead."
+  },
+  "errImageFetchTimeout": {
+    "message": "Image download timed out. Please use Region Screenshot OCR (Alt+Shift+O)."
+  },
+  "errImageFetchBlocked": {
+    "message": "This website blocks direct image access. Please use Region Screenshot OCR (Alt+Shift+O)."
+  },
+  "errImageFetchHttp": {
+    "message": "Failed to fetch image (HTTP {0}). Try Region Screenshot OCR (Alt+Shift+O)."
+  },
+  "errImageTooLargeMax": {
+    "message": "Image exceeds {0} MB. Please use Region Screenshot OCR."
+  },
+  "errPolicyRestricted": {
+    "message": "Per browser store policy, direct extraction from this site is not supported. Please use a local file."
+  },
+  "errUnknownMessage": {
+    "message": "Unknown message type"
+  },
+  "errExtensionComm": {
+    "message": "Extension communication failed"
+  },
+  "errNoResponse": {
+    "message": "No response"
+  },
+  "errContextInvalidated": {
+    "message": "Extension was updated or reloaded. Please refresh this page and try again."
+  },
+  "menuTranslateSelection": {
+    "message": "Translate selection with XFileSuite"
+  },
+  "menuTranslateInput": {
+    "message": "Translate this input field (Alt+Shift+E)"
+  },
+  "menuTranslatePageBilingual": {
+    "message": "Translate full page with XFileSuite (Bilingual)"
+  },
+  "menuTranslatePageReplace": {
+    "message": "Translate full page with XFileSuite (Replace)"
+  },
+  "menuOcrImage": {
+    "message": "OCR text in image with XFileSuite"
+  },
+  "menuOpenImageInApp": {
+    "message": "Open image in XFileSuite"
+  },
+  "menuOcrRegion": {
+    "message": "Region screenshot OCR with XFileSuite"
+  },
+  "menuOcrRegionTranslate": {
+    "message": "Region screenshot & translate with XFileSuite"
+  },
+  "menuAsrAudio": {
+    "message": "Transcribe audio with XFileSuite"
+  },
+  "menuExtractVideo": {
+    "message": "Extract video audio with XFileSuite"
+  },
+  "optionsPageTitle": {
+    "message": "XFileSuite Settings"
+  },
+  "optionsSubtitle": {
+    "message": "Connect to your local XFileSuite desktop app for offline translation, OCR, speech transcription, and video audio extraction"
+  },
+  "optionsNoticeTitle": {
+    "message": "Requires the XFileSuite macOS app"
+  },
+  "optionsNoticeDesc": {
+    "message": "All translation, OCR, speech transcription, and audio extraction run offline inside XFileSuite on your Mac (VIP required). Webpage text and media are never uploaded to third-party clouds."
+  },
+  "optionsDownloadApp": {
+    "message": "Download XFileSuite"
+  },
+  "optionsViewHelp": {
+    "message": "Setup guide ↓"
+  },
+  "optionsConnectionTitle": {
+    "message": "Connection & Preferences"
+  },
+  "optionsBaseUrlLabel": {
+    "message": "Local Service URL"
+  },
+  "optionsBaseUrlHint": {
+    "message": "Default is <code>http://127.0.0.1:47890</code>. Update this if you changed the port in the app."
+  },
+  "optionsTokenLabel": {
+    "message": "Pairing Token"
+  },
+  "optionsTokenPlaceholder": {
+    "message": "Copy from XFileSuite Settings → Browser Extension"
+  },
+  "optionsTokenHint": {
+    "message": "Stored only in your browser to prevent unauthorized websites from calling the local service."
+  },
+  "optionsUiLanguageLabel": {
+    "message": "Interface Language"
+  },
+  "optionsUiLanguageHint": {
+    "message": "Applies immediately across settings, popup, context menus, and webpage overlays."
+  },
+  "optionsSourceLangLabel": {
+    "message": "Default Source Language"
+  },
+  "optionsTargetLangLabel": {
+    "message": "Default Target Language"
+  },
+  "optionsSelectionModeLabel": {
+    "message": "Selection Translation Mode"
+  },
+  "optionsSelectionIcon": {
+    "message": "Show floating icon on selection (Recommended)"
+  },
+  "optionsSelectionAuto": {
+    "message": "Translate automatically on selection"
+  },
+  "optionsSelectionOff": {
+    "message": "Off (use context menu or shortcut)"
+  },
+  "optionsOcrLangLabel": {
+    "message": "Default OCR Language"
+  },
+  "optionsSaveBtn": {
+    "message": "Save"
+  },
+  "optionsTestBtn": {
+    "message": "Test Connection"
+  },
+  "optionsSavedHint": {
+    "message": "Saved"
+  },
+  "optionsSaveFailed": {
+    "message": "Failed to save settings"
+  },
+  "optionsHealthIdle": {
+    "message": "Click \"Test Connection\" to verify the local service, VIP access, and available features."
+  },
+  "optionsHealthConnecting": {
+    "message": "Connecting..."
+  },
+  "optionsHealthSuccess": {
+    "message": "Connected successfully"
+  },
+  "optionsHealthVersion": {
+    "message": "Service version: {0}"
+  },
+  "optionsHealthVip": {
+    "message": "VIP status: {0}"
+  },
+  "optionsHealthVipYes": {
+    "message": "Active"
+  },
+  "optionsHealthVipNo": {
+    "message": "Not active"
+  },
+  "optionsHealthCaps": {
+    "message": "Capabilities: {0}"
+  },
+  "optionsHealthCapsNone": {
+    "message": "Not reported"
+  },
+  "optionsHealthFailed": {
+    "message": "Connection failed"
+  },
+  "optionsHealthLoadFailed": {
+    "message": "Failed to load settings"
+  },
+  "optionsSiteRulesTitle": {
+    "message": "Site Rules"
+  },
+  "optionsSiteRulesClearAll": {
+    "message": "Clear All"
+  },
+  "optionsSiteRulesDesc": {
+    "message": "Per-site auto page translation and selection-disable rules configured in the popup appear here."
+  },
+  "optionsSiteRulesEmpty": {
+    "message": "No custom site rules yet."
+  },
+  "optionsSiteRuleOff": {
+    "message": "No auto-translate"
+  },
+  "optionsSiteRuleBilingual": {
+    "message": "Auto bilingual"
+  },
+  "optionsSiteRuleReplace": {
+    "message": "Auto replace"
+  },
+  "optionsSiteRuleDisableSel": {
+    "message": "Selection disabled"
+  },
+  "optionsSiteRuleDeleteErr": {
+    "message": "Failed to delete rule"
+  },
+  "optionsSiteRuleClearErr": {
+    "message": "Failed to clear rules"
+  },
+  "optionsAboutTitle": {
+    "message": "About XFileSuite"
+  },
+  "optionsAboutDesc": {
+    "message": "A multi-format file workbench (images, PDF, documents, audio, video, and subtitles) that processes translation, OCR, and speech recognition locally to protect your privacy."
+  },
+  "optionsVisitWebsite": {
+    "message": "Website / Download XFileSuite"
+  },
+  "optionsTerms": {
+    "message": "Terms"
+  },
+  "optionsPrivacy": {
+    "message": "Privacy Policy"
+  },
+  "optionsSupport": {
+    "message": "Support Email"
+  },
+  "optionsGuideTitle": {
+    "message": "Setup Guide & Pairing Steps"
+  },
+  "optionsGuideDesc": {
+    "message": "Follow these 4 steps to pair the XFileSuite desktop app with this extension:"
+  },
+  "optionsStep1Title": {
+    "message": "Install and launch XFileSuite for macOS"
+  },
+  "optionsStep1Desc": {
+    "message": "If not installed yet, download it from <a href=\"https://xfilesuite.com\" target=\"_blank\" rel=\"noopener noreferrer\">xfilesuite.com</a> and keep the app running in the background."
+  },
+  "optionsStep2Title": {
+    "message": "Enable the local browser extension service"
+  },
+  "optionsStep2Desc": {
+    "message": "Open XFileSuite → <strong>Settings → Browser Extension</strong>, turn on the service, and confirm the status shows \"Running\"."
+  },
+  "optionsStep3Title": {
+    "message": "Enter the service URL and pairing token"
+  },
+  "optionsStep3Desc": {
+    "message": "Copy the Service URL and Pairing Token from the app, paste them above, and click \"Save\"."
+  },
+  "optionsStep4Title": {
+    "message": "Test connection and start using"
+  },
+  "optionsStep4Desc": {
+    "message": "Click \"Test Connection\" above. Once it shows connected with VIP active, you are ready to use all features on webpages."
+  },
+  "optionsShortcutsTitle": {
+    "message": "Features & Shortcuts"
+  },
+  "optionsScTranslateTitle": {
+    "message": "Selection Translation"
+  },
+  "optionsScTranslateDesc": {
+    "message": "Select text on any webpage and click the floating icon, or use the context menu / shortcut."
+  },
+  "optionsScOcrTitle": {
+    "message": "Region Screenshot OCR"
+  },
+  "optionsScOcrDesc": {
+    "message": "Drag to select any webpage area for OCR text recognition, copy, or instant translation."
+  },
+  "optionsScMediaTitle": {
+    "message": "Right-click Image / Audio / Video"
+  },
+  "optionsScMediaDesc": {
+    "message": "Right-click web media to quickly trigger OCR, speech transcription, or audio extraction."
+  },
+  "optionsTagContextMenu": {
+    "message": "Context menu"
+  },
+  "optionsScPopupTitle": {
+    "message": "Web Media Detection & Recording"
+  },
+  "optionsScPopupDesc": {
+    "message": "Click the extension icon to choose detected audio/video on the current page or record via microphone."
+  },
+  "optionsTagPopup": {
+    "message": "Popup"
+  },
+  "optionsShortcutsFootnote": {
+    "message": "To customize shortcuts, open <code>chrome://extensions/shortcuts</code> in Chrome."
+  },
+  "optionsFaqTitle": {
+    "message": "FAQ"
+  },
+  "optionsFaq1Q": {
+    "message": "Can't connect to the local XFileSuite service?"
+  },
+  "optionsFaq1A": {
+    "message": "Check that: ① XFileSuite desktop app is running; ② the extension service is enabled in Settings → Browser Extension; ③ the port matches (default 47890); ④ if you restricted Allowed Extension ID in the app, verify it matches this extension."
+  },
+  "optionsFaq2Q": {
+    "message": "Why does it ask for VIP or missing offline models?"
+  },
+  "optionsFaq2A": {
+    "message": "This extension shares XFileSuite's VIP access and local AI models. Upgrade to VIP in the app, or download PP-OCRv5 (OCR) and speech models under Settings → Model Management. On macOS 15+, text translation uses the built-in system framework."
+  },
+  "optionsFaq3Q": {
+    "message": "Why doesn't selection or screenshot work on chrome:// or Web Store pages?"
+  },
+  "optionsFaq3A": {
+    "message": "For browser security, Chrome blocks all extensions from injecting scripts into built-in pages, new tabs, or the Web Store. Please test on regular <code>http://</code> or <code>https://</code> pages and reload once after updating."
+  },
+  "optionsFaq4Q": {
+    "message": "Is my webpage data safe? Is anything uploaded to the cloud?"
+  },
+  "optionsFaq4A": {
+    "message": "No. This extension only talks to loopback address <code>127.0.0.1</code> authenticated by your pairing token. All text, images, and media are processed offline by your local XFileSuite app."
+  },
+  "popupStatusChecking": {
+    "message": "Checking..."
+  },
+  "popupStatusConnectedVip": {
+    "message": "Connected · VIP"
+  },
+  "popupStatusConnectedNoVip": {
+    "message": "Connected · Free"
+  },
+  "popupStatusDisconnected": {
+    "message": "App Disconnected"
+  },
+  "popupStatusTitle": {
+    "message": "Click to open settings"
+  },
+  "popupTabTranslate": {
+    "message": "Translate"
+  },
+  "popupTabOcr": {
+    "message": "Screenshot OCR"
+  },
+  "popupTabToolbox": {
+    "message": "Toolbox"
+  },
+  "popupPageTransTitle": {
+    "message": "Webpage Translation"
+  },
+  "popupSourceLangTitle": {
+    "message": "Source language"
+  },
+  "popupTargetLangTitle": {
+    "message": "Target language"
+  },
+  "popupBtnBilingual": {
+    "message": "Bilingual"
+  },
+  "popupBtnReplace": {
+    "message": "Replace"
+  },
+  "popupBtnRestore": {
+    "message": "Restore"
+  },
+  "popupSiteDisableSelection": {
+    "message": "Disable selection"
+  },
+  "popupSiteAutoTranslate": {
+    "message": "Auto-translate on visit"
+  },
+  "popupOptOff": {
+    "message": "Off"
+  },
+  "popupTextSelectionTitle": {
+    "message": "Text & Selection"
+  },
+  "popupSelModeTitle": {
+    "message": "Selection mode"
+  },
+  "popupSelModeIcon": {
+    "message": "Select: Icon"
+  },
+  "popupSelModeAuto": {
+    "message": "Select: Auto"
+  },
+  "popupSelModeOff": {
+    "message": "Select: Off"
+  },
+  "popupTranslatePlaceholder": {
+    "message": "Enter or paste text to translate..."
+  },
+  "popupBtnTranslate": {
+    "message": "Translate"
+  },
+  "popupBtnCopyTranslation": {
+    "message": "Copy"
+  },
+  "popupCheckLineByLine": {
+    "message": "Line by line"
+  },
+  "popupTranslateResultPlaceholder": {
+    "message": "Translation will appear here"
+  },
+  "popupOcrLangLabel": {
+    "message": "Language"
+  },
+  "popupOcrAutoTranslate": {
+    "message": "Auto-translate capture"
+  },
+  "popupBtnRegionOcr": {
+    "message": "Capture Region OCR (Alt+Shift+O)"
+  },
+  "popupOcrFileDefault": {
+    "message": "Or choose / drop a local image"
+  },
+  "popupBtnRecognizeImage": {
+    "message": "Recognize Image"
+  },
+  "popupOcrResultPlaceholder": {
+    "message": "OCR result will appear here"
+  },
+  "popupBtnCopyTsv": {
+    "message": "Copy TSV"
+  },
+  "popupBtnExportCsv": {
+    "message": "Export CSV"
+  },
+  "popupBtnExportTsv": {
+    "message": "Export TSV"
+  },
+  "popupBtnTranslateResultLink": {
+    "message": "Translate result →"
+  },
+  "popupToolAudio": {
+    "message": "Audio Transcribe"
+  },
+  "popupToolVideo": {
+    "message": "Video to Audio"
+  },
+  "popupStepSelectSource": {
+    "message": "Source"
+  },
+  "popupAudioFileDefault": {
+    "message": "Choose or drop audio file"
+  },
+  "popupBtnStartRecord": {
+    "message": "Record"
+  },
+  "popupBtnStopRecord": {
+    "message": "Stop"
+  },
+  "popupPageAudioDefault": {
+    "message": "Or pick audio detected on this page"
+  },
+  "popupRefreshAudiosTitle": {
+    "message": "Refresh page audio"
+  },
+  "popupCheckExportSrt": {
+    "message": "Generate SRT subtitle"
+  },
+  "popupCheckBilingualSrt": {
+    "message": "Bilingual subtitle"
+  },
+  "popupBtnStartTranscribe": {
+    "message": "Start Transcription"
+  },
+  "popupLabelResult": {
+    "message": "Result"
+  },
+  "popupBtnDownloadSrt": {
+    "message": "Download SRT"
+  },
+  "popupAudioResultPlaceholder": {
+    "message": "Transcription result will appear here"
+  },
+  "popupVideoFileDefault": {
+    "message": "Choose or drop local video file"
+  },
+  "popupPageVideoDefault": {
+    "message": "Or pick video detected on this page"
+  },
+  "popupRefreshVideosTitle": {
+    "message": "Refresh page video"
+  },
+  "popupLabelFormat": {
+    "message": "Format"
+  },
+  "popupCheckAutoTranscribe": {
+    "message": "Auto transcribe"
+  },
+  "popupBtnExtractAudio": {
+    "message": "Extract Audio"
+  },
+  "popupLabelProcessResult": {
+    "message": "Output"
+  },
+  "popupBtnDownloadAudio": {
+    "message": "Download Audio"
+  },
+  "popupVideoResultPlaceholder": {
+    "message": "Extraction status and transcript will appear here"
+  },
+  "popupFooterBrand": {
+    "message": "XFileSuite · Multi-format Workbench"
+  },
+  "popupFooterWebsite": {
+    "message": "Website"
+  },
+  "popupFooterPrivacy": {
+    "message": "Privacy"
+  },
+  "errReadFileFailed": {
+    "message": "Failed to read file"
+  },
+  "errProtectedPageTranslate": {
+    "message": "Cannot run full-page translation on a browser system or protected page."
+  },
+  "errProtectedPageOcr": {
+    "message": "Cannot capture a browser system or protected page. Please use on a regular webpage."
+  },
+  "errEnterTextToTranslate": {
+    "message": "Please enter text to translate first."
+  },
+  "statusTranslatingLineByLine": {
+    "message": "Translating line by line..."
+  },
+  "errLineTranslateFailed": {
+    "message": "Line-by-line translation failed"
+  },
+  "statusTranslating": {
+    "message": "Translating..."
+  },
+  "errTranslateFailed": {
+    "message": "Translation failed"
+  },
+  "errImageOver20MB": {
+    "message": "Image exceeds the 20 MB limit. Please compress it and try again."
+  },
+  "errSelectImageFirst": {
+    "message": "Please select or drop an image first, or capture a webpage region above."
+  },
+  "statusRecognizingImage": {
+    "message": "Recognizing text in image..."
+  },
+  "errOcrFailed": {
+    "message": "OCR recognition failed"
+  },
+  "msgNoTextRecognized": {
+    "message": "No text detected."
+  },
+  "errReadImageFailed": {
+    "message": "Failed to read image"
+  },
+  "errAudioOver45MB": {
+    "message": "Audio exceeds the 45 MB limit. Please trim it and try again."
+  },
+  "errSelectAudioFirst": {
+    "message": "Please select an audio file, pick page audio, or record speech first."
+  },
+  "statusTranscribing": {
+    "message": "Submitting audio for transcription..."
+  },
+  "errAsrFailed": {
+    "message": "Speech transcription failed"
+  },
+  "errReadAudioFailed": {
+    "message": "Failed to read audio"
+  },
+  "msgMicPermissionOpened": {
+    "message": "Chrome blocks microphone prompts inside popups. A permission tab has been opened — click Allow there and try again."
+  },
+  "msgRecordedFile": {
+    "message": "Recorded: {0}"
+  },
+  "errNoMicDevice": {
+    "message": "No available microphone device detected."
+  },
+  "errVideoOver70MB": {
+    "message": "Video exceeds the 70 MB limit. Please trim it or open it directly in XFileSuite."
+  },
+  "errSelectVideoFirst": {
+    "message": "Please select a local video file or a webpage video first."
+  },
+  "statusExtractingVideo": {
+    "message": "Submitting video and extracting audio..."
+  },
+  "errReadVideoFailed": {
+    "message": "Failed to read video"
+  },
+  "errExtractAudioFailed": {
+    "message": "Audio extraction failed"
+  },
+  "msgExtractedFile": {
+    "message": "Extracted: {0}"
+  },
+  "msgDurationSec": {
+    "message": "Duration: {0}s"
+  },
+  "errInitFailed": {
+    "message": "Initialization failed. Please reopen the popup."
+  },
+  "micPageTitle": {
+    "message": "Grant Microphone Permission - XFileSuite"
+  },
+  "micHeading": {
+    "message": "Grant Microphone Permission"
+  },
+  "micDesc": {
+    "message": "Chrome does not allow microphone prompts inside extension popups. Grant permission once here to record audio in the extension popup."
+  },
+  "micStatusReady": {
+    "message": "Preparing microphone permission request..."
+  },
+  "micBtnGrant": {
+    "message": "Grant Microphone Access"
+  },
+  "micStatusPrompting": {
+    "message": "Please click \"Allow\" in the browser prompt..."
+  },
+  "micStatusGranted": {
+    "message": "Microphone access granted! You can close this tab and return to the extension popup to record."
+  },
+  "micBtnGranted": {
+    "message": "Granted"
+  },
+  "micStatusNotFound": {
+    "message": "No microphone device detected. Please connect a microphone and try again."
+  },
+  "micStatusDenied": {
+    "message": "Microphone permission was not granted. Check Chrome's site permissions and macOS System Settings → Privacy & Security → Microphone → Google Chrome."
+  },
+  "contentIconLabel": {
+    "message": "T"
+  },
+  "contentIconTitle": {
+    "message": "Translate with XFileSuite"
+  },
+  "contentActionFailed": {
+    "message": "Action failed"
+  },
+  "contentOpenApp": {
+    "message": "Open XFileSuite"
+  },
+  "contentCardTitleTranslate": {
+    "message": "XFileSuite Translate"
+  },
+  "contentModeParagraph": {
+    "message": "Paragraph"
+  },
+  "contentModeLine": {
+    "message": "Line by line"
+  },
+  "contentRetranslate": {
+    "message": "Retranslate"
+  },
+  "contentTranslateResult": {
+    "message": "Translate"
+  },
+  "contentErrLoadScreenshot": {
+    "message": "Failed to load screenshot"
+  },
+  "contentErrSelectionTooSmall": {
+    "message": "Selection is too small. Please drag again."
+  },
+  "contentOverlayTipTranslate": {
+    "message": "Drag to select a region to OCR & translate (Esc to cancel)"
+  },
+  "contentOverlayTipOcr": {
+    "message": "Drag to select a region for OCR (Esc to cancel)"
+  },
+  "contentTitleCaptureTranslate": {
+    "message": "Capture & Translate"
+  },
+  "contentTitleRegionOcr": {
+    "message": "Region Screenshot OCR"
+  },
+  "contentStatusCapturingTranslate": {
+    "message": "Capturing, recognizing, and translating..."
+  },
+  "contentStatusCapturingOcr": {
+    "message": "Capturing and recognizing text..."
+  },
+  "contentErrCaptureFailed": {
+    "message": "Screenshot capture failed"
+  },
+  "contentTitleRegionOcrTransFailed": {
+    "message": "Region Screenshot OCR (Translation failed)"
+  },
+  "contentTitleImageOcr": {
+    "message": "Image OCR"
+  },
+  "contentToastSendingApp": {
+    "message": "Sending to XFileSuite..."
+  },
+  "contentToastSendFailed": {
+    "message": "Failed to send to XFileSuite"
+  },
+  "contentToastOpenedInApp": {
+    "message": "Opened in XFileSuite: {0}"
+  },
+  "contentImageFallback": {
+    "message": "image"
+  },
+  "contentToastClickInput": {
+    "message": "Click an input field first"
+  },
+  "contentToastNotEditable": {
+    "message": "The focused element is not editable"
+  },
+  "contentToastInputEmpty": {
+    "message": "The input field is empty"
+  },
+  "contentToastTranslatingInput": {
+    "message": "Translating input field..."
+  },
+  "contentToastInputFailed": {
+    "message": "Failed to translate input field"
+  },
+  "contentToastInputReplaced": {
+    "message": "Replaced with translation"
+  },
+  "contentTitleAudioAsr": {
+    "message": "Audio Transcription"
+  },
+  "contentTitleVideoExtract": {
+    "message": "Video Audio Extraction"
+  },
+  "contentStatusExtractingAudio": {
+    "message": "Extracting audio track..."
+  },
+  "contentMsgExtractedAudioFile": {
+    "message": "Extracted audio file: {0}"
+  },
+  "contentBarBilingual": {
+    "message": "Bilingual"
+  },
+  "contentBarReplace": {
+    "message": "Translation only"
+  },
+  "contentBarRestore": {
+    "message": "Restore"
+  },
+  "contentPageNoText": {
+    "message": "No translatable text found"
+  },
+  "contentPageProgress": {
+    "message": "Translating {0}/{1}"
+  },
+  "contentPageFailed": {
+    "message": "Page translation failed"
+  },
+  "contentPageDone": {
+    "message": "Translated {0} segments"
+  },
+  "contentPageAudioLabel": {
+    "message": "Web audio #{0}"
+  },
+  "contentAudioLinkFallback": {
+    "message": "Audio link"
+  },
+  "contentPageVideoLabel": {
+    "message": "Web video #{0}"
+  },
+  "popupCropTitle": {
+    "message": "Select OCR Region"
+  },
+  "popupCropTip": {
+    "message": "Drag on the image to select an area, or recognize the full image"
+  },
+  "popupCropFullBadge": {
+    "message": "Full image"
+  },
+  "popupCropFullBtn": {
+    "message": "Full Image"
+  },
+  "popupCropConfirmBtn": {
+    "message": "Recognize"
+  },
+  "cropBtnClear": {
+    "message": "Clear Selection"
+  },
+  "cropBtnChooseNew": {
+    "message": "Change Image"
+  },
+  "cropNoImageHint": {
+    "message": "Drop or choose a local image to select an OCR region."
+  },
+  "cropResultTitle": {
+    "message": "OCR Result"
+  },
+  "cropTranslationTitle": {
+    "message": "Translation"
+  },
+  "cropSplitModeLabel": {
+    "message": "Split by"
+  },
+  "cropSplitBlock": {
+    "message": "Block"
+  },
+  "cropSplitWord": {
+    "message": "Word"
+  },
+  "cropSplitChar": {
+    "message": "Char"
+  },
+  "cropSelectAll": {
+    "message": "All"
+  },
+  "cropClearSel": {
+    "message": "Clear"
+  },
+  "cropSelectedCount": {
+    "message": "{0} selected"
+  }
+}

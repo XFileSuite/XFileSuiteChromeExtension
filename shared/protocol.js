@@ -1,16 +1,62 @@
+import { t } from "./i18n.js";
+
 export const DEFAULT_CONFIG = {
   baseUrl: "http://127.0.0.1:47890",
   token: "",
+  uiLanguage: "auto", // "auto" | "en" | "zh_CN" | "zh_TW" | "ja" | "de" | "fr"
   sourceLanguage: "auto",
   targetLanguage: "zh-Hans",
   ocrLanguage: "auto",
+  ocrAutoTranslate: false,
   selectionMode: "icon", // "icon" | "auto" | "off"
+  siteRules: {}, // { [hostname]: { autoPageTranslate: "off"|"bilingual"|"replace", disableSelection: false } }
 };
 
+export const DEFAULT_SITE_RULE = {
+  autoPageTranslate: "off",
+  disableSelection: false,
+};
+
+function normalizeHost(hostname) {
+  return String(hostname || "").trim().toLowerCase();
+}
+
+export async function getSiteRule(hostname) {
+  const host = normalizeHost(hostname);
+  if (!host) return { ...DEFAULT_SITE_RULE };
+  const cfg = await getConfig();
+  const saved = cfg.siteRules?.[host];
+  return saved ? { ...DEFAULT_SITE_RULE, ...saved } : { ...DEFAULT_SITE_RULE };
+}
+
+export async function setSiteRule(hostname, partialRule) {
+  const host = normalizeHost(hostname);
+  if (!host) return { ...DEFAULT_SITE_RULE };
+  const cfg = await getConfig();
+  const siteRules = { ...(cfg.siteRules || {}) };
+  const nextRule = { ...DEFAULT_SITE_RULE, ...(siteRules[host] || {}), ...partialRule };
+  if (nextRule.autoPageTranslate === "off" && !nextRule.disableSelection) {
+    delete siteRules[host];
+  } else {
+    siteRules[host] = nextRule;
+  }
+  await saveConfig({ siteRules });
+  return nextRule;
+}
+
+export async function removeSiteRule(hostname) {
+  const host = normalizeHost(hostname);
+  if (!host) return;
+  const cfg = await getConfig();
+  const siteRules = { ...(cfg.siteRules || {}) };
+  delete siteRules[host];
+  await saveConfig({ siteRules });
+}
+
 export const OCR_LANGUAGES = [
-  { code: "auto", label: "自动识别" },
-  { code: "cjk", label: "中文 / 日文 / 英文（CJK）" },
-  { code: "latin", label: "拉丁语系（英/法/德/西）" },
+  { code: "auto", labelKey: "ocrLangAuto" },
+  { code: "cjk", labelKey: "ocrLangCjk" },
+  { code: "latin", labelKey: "ocrLangLatin" },
 ];
 
 export const LANGUAGES = [
@@ -25,9 +71,23 @@ export const LANGUAGES = [
 ];
 
 export const SOURCE_LANGUAGES = [
-  { code: "auto", label: "自动检测" },
+  { code: "auto", labelKey: "langAutoDetect" },
   ...LANGUAGES,
 ];
+
+export function getOcrLanguages() {
+  return OCR_LANGUAGES.map((item) => ({
+    code: item.code,
+    label: item.labelKey ? t(item.labelKey) : item.label,
+  }));
+}
+
+export function getSourceLanguages() {
+  return SOURCE_LANGUAGES.map((item) => ({
+    code: item.code,
+    label: item.labelKey ? t(item.labelKey) : item.label,
+  }));
+}
 
 export const ERROR_CODES = {
   APP_UNREACHABLE: "APP_UNREACHABLE",
@@ -37,6 +97,28 @@ export const ERROR_CODES = {
   UNKNOWN: "UNKNOWN",
 };
 
+export function validateLoopbackBaseUrl(raw) {
+  const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+  if (!cleaned) return DEFAULT_CONFIG.baseUrl;
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw {
+      code: ERROR_CODES.UNKNOWN,
+      message: t("errInvalidBaseUrl"),
+    };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (parsed.protocol !== "http:" || (host !== "127.0.0.1" && host !== "localhost")) {
+    throw {
+      code: ERROR_CODES.UNKNOWN,
+      message: t("errLoopbackOnly"),
+    };
+  }
+  return cleaned;
+}
+
 export async function getConfig() {
   const stored = await chrome.storage.local.get(Object.keys(DEFAULT_CONFIG));
   return { ...DEFAULT_CONFIG, ...stored };
@@ -45,8 +127,8 @@ export async function getConfig() {
 export async function saveConfig(partial) {
   const current = await getConfig();
   const next = { ...current, ...partial };
-  if (typeof next.baseUrl === "string") {
-    next.baseUrl = next.baseUrl.trim().replace(/\/+$/, "") || DEFAULT_CONFIG.baseUrl;
+  if (Object.prototype.hasOwnProperty.call(partial || {}, "baseUrl")) {
+    next.baseUrl = validateLoopbackBaseUrl(next.baseUrl);
   }
   await chrome.storage.local.set(next);
   return next;
@@ -58,13 +140,13 @@ export function normalizeError(err, fallbackStatus) {
   }
   const status = err?.status ?? fallbackStatus;
   const serverCode = err?.serverCode || err?.body?.code || "";
-  const message = err?.message || err?.body?.message || "请求失败";
+  const message = err?.message || err?.body?.message || t("errRequestFailed");
 
   if (status === 401) {
     return {
       code: ERROR_CODES.UNAUTHORIZED,
-      message: "Token 无效或已过期，请在设置中重新配对。",
-      actionLabel: "打开设置",
+      message: t("errUnauthorized"),
+      actionLabel: t("errOpenSettings"),
       actionType: "open_options",
     };
   }
@@ -75,24 +157,24 @@ export function normalizeError(err, fallbackStatus) {
   ) {
     return {
       code: ERROR_CODES.VIP_REQUIRED,
-      message: message || "此功能需要 XFileSuite VIP 权限。",
-      actionLabel: "前往开通 VIP",
+      message: err?.body?.message || message || t("errVipRequired"),
+      actionLabel: t("errUpgradeVip"),
       actionUrl: "xfilesuite://vip",
     };
   }
   if (serverCode === "model_not_installed") {
     return {
       code: ERROR_CODES.MODEL_NOT_INSTALLED,
-      message: message || "本地 AI 模型尚未下载，请先在 XFileSuite 中下载。",
-      actionLabel: "前往下载模型",
+      message: err?.body?.message || message || t("errModelNotInstalled"),
+      actionLabel: t("errDownloadModel"),
       actionUrl: "xfilesuite://models",
     };
   }
   if (err?.isNetworkError || err instanceof TypeError) {
     return {
       code: ERROR_CODES.APP_UNREACHABLE,
-      message: "无法连接到 XFileSuite 本地服务，请确认 App 已启动并开启扩展服务。",
-      actionLabel: "启动 XFileSuite",
+      message: t("errAppUnreachable"),
+      actionLabel: t("errLaunchApp"),
       actionUrl: "xfilesuite://open",
     };
   }
@@ -111,7 +193,8 @@ function buildHeaders(config) {
 }
 
 async function requestJson(config, path, options = {}, timeoutMs = 30000) {
-  const url = `${config.baseUrl}${path}`;
+  const baseUrl = validateLoopbackBaseUrl(config?.baseUrl);
+  const url = `${baseUrl}${path}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -142,7 +225,7 @@ async function requestJson(config, path, options = {}, timeoutMs = 30000) {
   } catch (err) {
     if (err && err.code) throw err;
     if (err?.name === "AbortError") {
-      throw normalizeError({ message: "请求超时，请稍后重试。" });
+      throw normalizeError({ message: t("errRequestTimeout") });
     }
     throw normalizeError({ isNetworkError: true, message: err?.message });
   } finally {
@@ -167,12 +250,12 @@ async function pollJobIfNeeded(config, data, timeoutMs = 120000) {
     if (job.status === "failed" || job.error) {
       throw normalizeError({
         serverCode: job.code,
-        message: job.message || job.error || "后台任务执行失败。",
+        message: job.message || job.error || t("errJobFailed"),
         body: job,
       });
     }
   }
-  throw normalizeError({ message: "任务处理超时，请稍后在 XFileSuite 中查看。" });
+  throw normalizeError({ message: t("errJobTimeout") });
 }
 
 export async function checkHealth(overrideConfig) {
@@ -187,7 +270,7 @@ export async function translateText({ text, targetLanguage, sourceLanguage } = {
   const normalizedSource = rawSource && rawSource !== "auto" ? rawSource : undefined;
   const clean = (text || "").trim();
   if (!clean) {
-    throw { code: ERROR_CODES.UNKNOWN, message: "没有可翻译的文本。" };
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoTextToTranslate") };
   }
   return requestJson(
     config,
@@ -204,10 +287,34 @@ export async function translateText({ text, targetLanguage, sourceLanguage } = {
   );
 }
 
+export async function translateBatch({ texts, targetLanguage, sourceLanguage } = {}) {
+  const config = await getConfig();
+  const target = targetLanguage || config.targetLanguage || "zh-Hans";
+  const rawSource = sourceLanguage ?? config.sourceLanguage ?? "auto";
+  const normalizedSource = rawSource && rawSource !== "auto" ? rawSource : undefined;
+  const list = Array.isArray(texts) ? texts.map((tItem) => String(tItem ?? "")) : [];
+  if (!list.length) {
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoContentToTranslate") };
+  }
+  return requestJson(
+    config,
+    "/ext/v1/translate",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        texts: list,
+        targetLanguage: target,
+        ...(normalizedSource ? { sourceLanguage: normalizedSource } : {}),
+      }),
+    },
+    60000
+  );
+}
+
 export async function ocrImage({ imageBase64, mimeType = "image/png", language } = {}) {
   const config = await getConfig();
   if (!imageBase64) {
-    throw { code: ERROR_CODES.UNKNOWN, message: "未获取到图片数据。" };
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoImageData") };
   }
   const lang = language || config.ocrLanguage || "auto";
   const data = await requestJson(
@@ -228,10 +335,12 @@ export async function transcribeAudio({
   mimeType = "audio/webm",
   fileName = "audio.webm",
   language = "auto",
+  exportSrt = false,
+  bilingualTargetLanguage,
 } = {}) {
   const config = await getConfig();
   if (!audioBase64 && !audioUrl) {
-    throw { code: ERROR_CODES.UNKNOWN, message: "请先选择音频文件或录制语音。" };
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoAudioSource") };
   }
   const data = await requestJson(
     config,
@@ -244,6 +353,8 @@ export async function transcribeAudio({
         mimeType,
         fileName,
         language,
+        exportSrt: Boolean(exportSrt),
+        ...(bilingualTargetLanguage ? { bilingualTargetLanguage } : {}),
       }),
     },
     90000
@@ -257,10 +368,12 @@ export async function extractVideoAudio({
   fileName = "video.mp4",
   outputFormat = "mp3",
   transcribe = false,
+  exportSrt = false,
+  bilingualTargetLanguage,
 } = {}) {
   const config = await getConfig();
   if (!videoBase64 && !videoUrl) {
-    throw { code: ERROR_CODES.UNKNOWN, message: "请先选择视频文件或网页视频。" };
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoVideoSource") };
   }
   const data = await requestJson(
     config,
@@ -273,9 +386,31 @@ export async function extractVideoAudio({
         fileName,
         outputFormat,
         transcribe,
+        exportSrt: Boolean(exportSrt),
+        ...(bilingualTargetLanguage ? { bilingualTargetLanguage } : {}),
       }),
     },
     90000
   );
   return pollJobIfNeeded(config, data, 240000);
+}
+
+export async function openFileInApp({
+  fileBase64,
+  fileName = "image.png",
+  mimeType = "image/png",
+} = {}) {
+  const config = await getConfig();
+  if (!fileBase64) {
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errNoFileData") };
+  }
+  return requestJson(
+    config,
+    "/ext/v1/open-file",
+    {
+      method: "POST",
+      body: JSON.stringify({ fileBase64, fileName, mimeType }),
+    },
+    60000
+  );
 }

@@ -12,18 +12,45 @@
     { code: "de", label: "Deutsch" },
     { code: "es", label: "Español" },
   ];
-  const SOURCE_LANGUAGES = [
-    { code: "auto", label: "自动检测" },
-    ...LANGUAGES,
-  ];
+
+  let i18nDict = {};
+  function t(key, fallback, ...args) {
+    let tpl = i18nDict[key];
+    if (tpl === undefined || tpl === "") tpl = fallback ?? key;
+    if (!args.length) return tpl;
+    return String(tpl).replace(/\{(\d+)\}/g, (_m, i) => {
+      const val = args[Number(i)];
+      return val === undefined || val === null ? "" : String(val);
+    });
+  }
+
+  function getSourceLanguages() {
+    return [
+      { code: "auto", label: t("langAutoDetect", "Auto detect") },
+      ...LANGUAGES,
+    ];
+  }
 
   const HOST_ID = "xfs-helper-shadow-host";
   let config = {
+    uiLanguage: "auto",
     sourceLanguage: "auto",
     targetLanguage: "zh-Hans",
     ocrLanguage: "auto",
+    ocrAutoTranslate: false,
     selectionMode: "icon",
+    siteRules: {},
   };
+  let didAutoTranslateForPage = false;
+
+  function getCurrentSiteRule() {
+    const host = (window.location.hostname || "").toLowerCase();
+    const rule = host && config.siteRules ? config.siteRules[host] : null;
+    return {
+      autoPageTranslate: rule?.autoPageTranslate || "off",
+      disableSelection: Boolean(rule?.disableSelection),
+    };
+  }
 
   let host = null;
   let shadow = null;
@@ -34,6 +61,7 @@
   let lastSelectionRect = null;
   let currentCardSourceText = "";
   let lastDetectedSourceLanguage = "";
+  let translateCardRunId = 0;
 
   function ensureShadow() {
     if (shadow && host && document.documentElement.contains(host)) return shadow;
@@ -257,6 +285,81 @@
         border-radius: 4px;
         pointer-events: none;
       }
+      .xfs-mode-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px 0;
+      }
+      .xfs-mode-btn {
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #475569;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .xfs-mode-btn.active {
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #1d4ed8;
+        font-weight: 600;
+      }
+      .xfs-line-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .xfs-line-item {
+        padding-bottom: 6px;
+        border-bottom: 1px dashed #e2e8f0;
+      }
+      .xfs-line-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+      .xfs-line-orig {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 2px;
+      }
+      .xfs-line-trans {
+        font-size: 13px;
+        color: #0f172a;
+      }
+      .xfs-page-bar {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92);
+        color: #f8fafc;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+        font-size: 12px;
+        backdrop-filter: blur(8px);
+      }
+      .xfs-page-bar button {
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .xfs-page-bar button:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .xfs-page-bar button.active {
+        background: #2563eb;
+        border-color: #2563eb;
+      }
     `;
     shadow.appendChild(style);
     (document.documentElement || document.body).appendChild(host);
@@ -271,14 +374,35 @@
     }
   }
 
+  async function loadI18n() {
+    if (!isContextValid()) return;
+    try {
+      const res = await sendRuntime({ type: "GET_I18N_MESSAGES" });
+      if (res?.ok && res.data?.messages) {
+        i18nDict = res.data.messages;
+      }
+    } catch {
+      // Ignore context invalidated errors.
+    }
+  }
+
   function loadConfig() {
     if (!isContextValid() || !chrome.storage?.local) return;
     try {
       chrome.storage.local.get(
-        ["sourceLanguage", "targetLanguage", "ocrLanguage", "selectionMode"],
+        ["uiLanguage", "sourceLanguage", "targetLanguage", "ocrLanguage", "ocrAutoTranslate", "selectionMode", "siteRules"],
         (items) => {
           if (!isContextValid() || chrome.runtime?.lastError) return;
           if (items) config = { ...config, ...items };
+          loadI18n().then(() => {
+            if (!didAutoTranslateForPage) {
+              const rule = getCurrentSiteRule();
+              if (rule.autoPageTranslate === "bilingual" || rule.autoPageTranslate === "replace") {
+                didAutoTranslateForPage = true;
+                setTimeout(() => startPageTranslation(rule.autoPageTranslate), 300);
+              }
+            }
+          });
         }
       );
     } catch {
@@ -291,8 +415,11 @@
     try {
       chrome.storage?.onChanged?.addListener((changes, area) => {
         if (!isContextValid() || area !== "local") return;
-        for (const key of ["sourceLanguage", "targetLanguage", "ocrLanguage", "selectionMode"]) {
+        for (const key of ["uiLanguage", "sourceLanguage", "targetLanguage", "ocrLanguage", "ocrAutoTranslate", "selectionMode", "siteRules"]) {
           if (changes[key]) config[key] = changes[key].newValue;
+        }
+        if (changes.uiLanguage) {
+          loadI18n();
         }
       });
     } catch {
@@ -306,7 +433,7 @@
         ok: false,
         error: {
           code: "CONTEXT_INVALIDATED",
-          message: "扩展已更新或重新加载，请刷新当前网页后再试。",
+          message: t("errContextInvalidated", "Extension was updated or reloaded. Please refresh this page and try again."),
         },
       });
     }
@@ -320,19 +447,19 @@
                 code: "CONTEXT_INVALIDATED",
                 message:
                   chrome.runtime?.lastError?.message ||
-                  "扩展已更新或重新加载，请刷新当前网页后再试。",
+                  t("errContextInvalidated", "Extension was updated or reloaded. Please refresh this page and try again."),
               },
             });
             return;
           }
-          resolve(response || { ok: false, error: { code: "UNKNOWN", message: "无响应" } });
+          resolve(response || { ok: false, error: { code: "UNKNOWN", message: t("errNoResponse", "No response") } });
         });
       } catch {
         resolve({
           ok: false,
           error: {
             code: "CONTEXT_INVALIDATED",
-            message: "扩展已更新或重新加载，请刷新当前网页后再试。",
+            message: t("errContextInvalidated", "Extension was updated or reloaded. Please refresh this page and try again."),
           },
         });
       }
@@ -394,8 +521,8 @@
     const btn = document.createElement("button");
     btn.className = "xfs-icon";
     btn.type = "button";
-    btn.title = "使用 XFileSuite 翻译";
-    btn.textContent = "译";
+    btn.title = t("contentIconTitle", "Translate with XFileSuite");
+    btn.textContent = t("contentIconLabel", "T");
 
     const rawLeft = rect ? rect.right + 6 : window.innerWidth - 60;
     const rawTop = rect ? rect.bottom + 6 : 80;
@@ -450,7 +577,7 @@
       toolbar.className = "xfs-toolbar";
       sourceLangSelect = document.createElement("select");
       sourceLangSelect.className = "xfs-select";
-      for (const l of SOURCE_LANGUAGES) {
+      for (const l of getSourceLanguages()) {
         const opt = document.createElement("option");
         opt.value = l.code;
         opt.textContent = l.label;
@@ -461,7 +588,7 @@
       const swapBtn = document.createElement("button");
       swapBtn.className = "xfs-swap";
       swapBtn.type = "button";
-      swapBtn.title = "互换源语言与目标语言";
+      swapBtn.title = t("commonSwapLanguages", "Swap source and target languages");
       swapBtn.textContent = "⇄";
 
       langSelect = document.createElement("select");
@@ -515,21 +642,21 @@
     footer.innerHTML = "";
     const box = document.createElement("div");
     box.className = "xfs-error";
-    box.textContent = error?.message || "操作失败";
+    box.textContent = error?.message || t("contentActionFailed", "Action failed");
     body.appendChild(box);
 
     if (error?.actionType === "open_options") {
       const btn = document.createElement("button");
       btn.className = "xfs-btn primary";
       btn.type = "button";
-      btn.textContent = error.actionLabel || "打开设置";
+      btn.textContent = error.actionLabel || t("errOpenSettings", "Open Settings");
       btn.addEventListener("click", () => sendRuntime({ type: "OPEN_OPTIONS" }));
       footer.appendChild(btn);
     } else if (error?.actionUrl) {
       const link = document.createElement("a");
       link.className = "xfs-btn primary";
       link.href = error.actionUrl;
-      link.textContent = error.actionLabel || "打开 XFileSuite";
+      link.textContent = error.actionLabel || t("contentOpenApp", "Open XFileSuite");
       footer.appendChild(link);
     }
 
@@ -537,7 +664,7 @@
       const retry = document.createElement("button");
       retry.className = "xfs-btn";
       retry.type = "button";
-      retry.textContent = "重试";
+      retry.textContent = t("commonRetry", "Retry");
       retry.addEventListener("click", retryFn);
       footer.appendChild(retry);
     }
@@ -547,48 +674,151 @@
     const copyBtn = document.createElement("button");
     copyBtn.className = "xfs-btn";
     copyBtn.type = "button";
-    copyBtn.textContent = "复制";
+    copyBtn.textContent = t("commonCopy", "Copy");
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(textToCopy);
-        copyBtn.textContent = "已复制";
-        setTimeout(() => (copyBtn.textContent = "复制"), 1200);
+        copyBtn.textContent = t("commonCopied", "Copied");
+        setTimeout(() => (copyBtn.textContent = t("commonCopy", "Copy")), 1200);
       } catch {
-        copyBtn.textContent = "复制失败";
+        copyBtn.textContent = t("commonCopyFailed", "Copy failed");
       }
     });
     footer.appendChild(copyBtn);
   }
 
-  async function openTranslateCard(text, rect, targetLanguage, sourceLanguage) {
+  async function openTranslateCard(text, rect, targetLanguage, sourceLanguage, mode = "paragraph") {
     const sourceText = (text || "").trim();
     if (!sourceText) return;
+    const runId = ++translateCardRunId;
     currentCardSourceText = sourceText;
     const source = sourceLanguage ?? config.sourceLanguage ?? "auto";
     const target = targetLanguage || config.targetLanguage || "zh-Hans";
 
     const shell = createCardShell({
-      title: "XFileSuite 翻译",
+      title: t("contentCardTitleTranslate", "XFileSuite Translate"),
       rect,
       withLangSelect: true,
       onLangChange: (newSource, newTarget) =>
-        openTranslateCard(currentCardSourceText, rect, newTarget, newSource),
+        openTranslateCard(currentCardSourceText, rect, newTarget, newSource, mode),
       onSwap: (curSource, curTarget) => {
         const nextTarget =
           curSource !== "auto"
             ? curSource
             : lastDetectedSourceLanguage || curTarget;
-        openTranslateCard(currentCardSourceText, rect, nextTarget, curTarget);
+        openTranslateCard(currentCardSourceText, rect, nextTarget, curTarget, mode);
       },
     });
     if (shell.sourceLangSelect) shell.sourceLangSelect.value = source;
     if (shell.langSelect) shell.langSelect.value = target;
 
+    const modeBar = document.createElement("div");
+    modeBar.className = "xfs-mode-bar";
+    const paraBtn = document.createElement("button");
+    paraBtn.type = "button";
+    paraBtn.className = mode === "paragraph" ? "xfs-mode-btn active" : "xfs-mode-btn";
+    paraBtn.textContent = t("contentModeParagraph", "Paragraph");
+    paraBtn.addEventListener("click", () => {
+      if (mode !== "paragraph") {
+        openTranslateCard(
+          sourceText,
+          rect,
+          shell.langSelect?.value || target,
+          shell.sourceLangSelect?.value || source,
+          "paragraph"
+        );
+      }
+    });
+    const lineBtn = document.createElement("button");
+    lineBtn.type = "button";
+    lineBtn.className = mode === "line" ? "xfs-mode-btn active" : "xfs-mode-btn";
+    lineBtn.textContent = t("contentModeLine", "Line by line");
+    lineBtn.addEventListener("click", () => {
+      if (mode !== "line") {
+        openTranslateCard(
+          sourceText,
+          rect,
+          shell.langSelect?.value || target,
+          shell.sourceLangSelect?.value || source,
+          "line"
+        );
+      }
+    });
+    modeBar.append(paraBtn, lineBtn);
+    shell.card.insertBefore(modeBar, shell.body);
+
     shell.body.innerHTML = "";
     const loading = document.createElement("div");
     loading.className = "xfs-muted";
-    loading.textContent = "正在翻译...";
+    loading.textContent =
+      mode === "line"
+        ? t("statusTranslatingLineByLine", "Translating line by line...")
+        : t("statusTranslating", "Translating...");
     shell.body.appendChild(loading);
+
+    if (mode === "line") {
+      const lines = sourceText.split(/\r?\n/);
+      const res = await sendRuntime({
+        type: "TRANSLATE_BATCH",
+        texts: lines,
+        sourceLanguage: source !== "auto" ? source : undefined,
+        targetLanguage: target,
+      });
+      if (runId !== translateCardRunId || !cardEl || shell.card !== cardEl) return;
+      if (!res.ok) {
+        renderError(shell.body, shell.footer, res.error, () =>
+          openTranslateCard(sourceText, rect, target, source, "line")
+        );
+        return;
+      }
+      const data = res.data || {};
+      const translatedLines = Array.isArray(data.translatedTexts)
+        ? data.translatedTexts
+        : [];
+      lastDetectedSourceLanguage = data.detectedSourceLanguage || "";
+      if (data.detectedSourceLanguage) {
+        const b = document.createElement("span");
+        b.className = "xfs-badge";
+        b.textContent = data.detectedSourceLanguage;
+        shell.titleWrap.appendChild(b);
+      }
+      shell.body.innerHTML = "";
+      const list = document.createElement("div");
+      list.className = "xfs-line-list";
+      lines.forEach((orig, idx) => {
+        if (!orig.trim()) return;
+        const item = document.createElement("div");
+        item.className = "xfs-line-item";
+        const oEl = document.createElement("div");
+        oEl.className = "xfs-line-orig";
+        oEl.textContent = orig;
+        const tEl = document.createElement("div");
+        tEl.className = "xfs-line-trans";
+        tEl.textContent = translatedLines[idx] ?? "";
+        item.append(oEl, tEl);
+        list.appendChild(item);
+      });
+      shell.body.appendChild(list);
+
+      const copyText = translatedLines.join("\n");
+      shell.footer.innerHTML = "";
+      addCopyButton(shell.footer, copyText);
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "xfs-btn";
+      retryBtn.type = "button";
+      retryBtn.textContent = t("contentRetranslate", "Retranslate");
+      retryBtn.addEventListener("click", () =>
+        openTranslateCard(
+          sourceText,
+          rect,
+          shell.langSelect?.value || target,
+          shell.sourceLangSelect?.value || source,
+          "line"
+        )
+      );
+      shell.footer.appendChild(retryBtn);
+      return;
+    }
 
     const res = await sendRuntime({
       type: "TRANSLATE_TEXT",
@@ -596,11 +826,11 @@
       sourceLanguage: source !== "auto" ? source : undefined,
       targetLanguage: target,
     });
-    if (!cardEl || shell.card !== cardEl) return;
+    if (runId !== translateCardRunId || !cardEl || shell.card !== cardEl) return;
 
     if (!res.ok) {
       renderError(shell.body, shell.footer, res.error, () =>
-        openTranslateCard(sourceText, rect, target, source)
+        openTranslateCard(sourceText, rect, target, source, "paragraph")
       );
       return;
     }
@@ -628,47 +858,135 @@
     const retryBtn = document.createElement("button");
     retryBtn.className = "xfs-btn";
     retryBtn.type = "button";
-    retryBtn.textContent = "重新翻译";
+    retryBtn.textContent = t("contentRetranslate", "Retranslate");
     retryBtn.addEventListener("click", () =>
       openTranslateCard(
         sourceText,
         rect,
         shell.langSelect?.value || target,
-        shell.sourceLangSelect?.value || source
+        shell.sourceLangSelect?.value || source,
+        "paragraph"
       )
     );
     shell.footer.appendChild(retryBtn);
   }
 
-  function showTextResultCard({ title, text, downloadUrl, downloadName, retryFn }) {
+  function triggerTextDownload(content, fileName, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function showToastBar(message, undoLabel, onUndo) {
+    const root = ensureShadow();
+    const existing = root.querySelector(".xfs-toast-bar");
+    if (existing) existing.remove();
+    const bar = document.createElement("div");
+    bar.className = "xfs-page-bar xfs-toast-bar";
+    bar.addEventListener("mousedown", (e) => e.stopPropagation());
+    const textEl = document.createElement("span");
+    textEl.textContent = message;
+    bar.appendChild(textEl);
+    if (undoLabel && onUndo) {
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.textContent = undoLabel;
+      undoBtn.addEventListener("click", () => {
+        onUndo();
+        bar.remove();
+      });
+      bar.appendChild(undoBtn);
+    }
+    root.appendChild(bar);
+    setTimeout(() => {
+      if (bar.isConnected) bar.remove();
+    }, 5000);
+  }
+
+  function showTextResultCard({ title, text, sourceText, tableData, downloadUrl, downloadName, retryFn }) {
     const shell = createCardShell({
       title,
       rect: null,
     });
-    shell.body.textContent = text || "未识别到文本内容。";
+    shell.body.innerHTML = "";
+    if (sourceText) {
+      const srcEl = document.createElement("div");
+      srcEl.className = "xfs-source";
+      srcEl.textContent = sourceText;
+      shell.body.appendChild(srcEl);
+    }
+    const outEl = document.createElement("div");
+    outEl.textContent = text || t("msgNoTextRecognized", "No text detected.");
+    shell.body.appendChild(outEl);
+
     shell.footer.innerHTML = "";
+    shell.footer.style.flexWrap = "wrap";
+    if (tableData && tableData.csv && tableData.tsv) {
+      const copyTsvBtn = document.createElement("button");
+      copyTsvBtn.className = "xfs-btn";
+      copyTsvBtn.type = "button";
+      copyTsvBtn.textContent = t("popupBtnCopyTsv", "Copy TSV");
+      copyTsvBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(tableData.tsv);
+          copyTsvBtn.textContent = t("commonCopied", "Copied");
+          setTimeout(() => (copyTsvBtn.textContent = t("popupBtnCopyTsv", "Copy TSV")), 1200);
+        } catch {
+          copyTsvBtn.textContent = t("commonFailed", "Failed");
+        }
+      });
+      const csvBtn = document.createElement("button");
+      csvBtn.className = "xfs-btn";
+      csvBtn.type = "button";
+      csvBtn.textContent = t("popupBtnExportCsv", "Export CSV");
+      csvBtn.addEventListener("click", () => {
+        triggerTextDownload(
+          `\uFEFF${tableData.csv}`,
+          `ocr-table-${Date.now()}.csv`,
+          "text/csv;charset=utf-8"
+        );
+      });
+      const tsvBtn = document.createElement("button");
+      tsvBtn.className = "xfs-btn";
+      tsvBtn.type = "button";
+      tsvBtn.textContent = t("popupBtnExportTsv", "Export TSV");
+      tsvBtn.addEventListener("click", () => {
+        triggerTextDownload(
+          tableData.tsv,
+          `ocr-table-${Date.now()}.tsv`,
+          "text/tab-separated-values;charset=utf-8"
+        );
+      });
+      shell.footer.append(copyTsvBtn, csvBtn, tsvBtn);
+    }
     if (text) {
       addCopyButton(shell.footer, text);
-      const transBtn = document.createElement("button");
-      transBtn.className = "xfs-btn primary";
-      transBtn.type = "button";
-      transBtn.textContent = "翻译结果";
-      transBtn.addEventListener("click", () => openTranslateCard(text, null));
-      shell.footer.appendChild(transBtn);
+      if (!sourceText) {
+        const transBtn = document.createElement("button");
+        transBtn.className = "xfs-btn primary";
+        transBtn.type = "button";
+        transBtn.textContent = t("contentTranslateResult", "Translate");
+        transBtn.addEventListener("click", () => openTranslateCard(text, null));
+        shell.footer.appendChild(transBtn);
+      }
     }
     if (downloadUrl) {
       const dl = document.createElement("a");
       dl.className = "xfs-btn";
       dl.href = downloadUrl;
       dl.download = downloadName || "audio.mp3";
-      dl.textContent = "下载音频";
+      dl.textContent = t("popupBtnDownloadAudio", "Download Audio");
       shell.footer.appendChild(dl);
     }
     if (retryFn && !text && !downloadUrl) {
       const retry = document.createElement("button");
       retry.className = "xfs-btn";
       retry.type = "button";
-      retry.textContent = "重试";
+      retry.textContent = t("commonRetry", "Retry");
       retry.addEventListener("click", retryFn);
       shell.footer.appendChild(retry);
     }
@@ -705,7 +1023,7 @@
     const img = new Image();
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error("无法加载截图"));
+      img.onerror = () => reject(new Error(t("contentErrLoadScreenshot", "Failed to load screenshot")));
       img.src = dataUrl;
     });
     const dpr = window.devicePixelRatio || 1;
@@ -714,7 +1032,7 @@
     const sw = Math.min(img.width - sx, Math.round(rect.width * dpr));
     const sh = Math.min(img.height - sy, Math.round(rect.height * dpr));
     if (sw <= 1 || sh <= 1) {
-      throw new Error("选区过小，请重新框选。");
+      throw new Error(t("contentErrSelectionTooSmall", "Selection is too small. Please drag again."));
     }
     const canvas = document.createElement("canvas");
     canvas.width = sw;
@@ -725,7 +1043,8 @@
     return outUrl.split(",")[1];
   }
 
-  function startRegionOcr() {
+  function startRegionOcr(options = {}) {
+    const autoTranslate = Boolean(options.autoTranslate ?? config.ocrAutoTranslate);
     hideIcon();
     hideCard();
     cleanupRegionOverlay();
@@ -735,7 +1054,9 @@
     overlay.className = "xfs-overlay";
     const tip = document.createElement("div");
     tip.className = "xfs-overlay-tip";
-    tip.textContent = "拖拽框选要识别文字的区域，按 Esc 取消";
+    tip.textContent = autoTranslate
+      ? t("contentOverlayTipTranslate", "Drag to select a region to OCR & translate (Esc to cancel)")
+      : t("contentOverlayTipOcr", "Drag to select a region for OCR (Esc to cancel)");
     overlay.appendChild(tip);
 
     let startX = 0;
@@ -786,11 +1107,24 @@
 
       // Wait a frame so the overlay is completely cleared before capturing.
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const shell = showLoadingCard("区域截图 OCR", "正在截取并识别文字...");
+      const shell = showLoadingCard(
+        autoTranslate
+          ? t("contentTitleCaptureTranslate", "Capture & Translate")
+          : t("contentTitleRegionOcr", "Region Screenshot OCR"),
+        autoTranslate
+          ? t("contentStatusCapturingTranslate", "Capturing, recognizing, and translating...")
+          : t("contentStatusCapturingOcr", "Capturing and recognizing text...")
+      );
+      const retryThis = () => startRegionOcr({ autoTranslate });
 
       const cap = await sendRuntime({ type: "CAPTURE_VISIBLE_TAB" });
       if (!cap.ok || !cap.data?.dataUrl) {
-        renderError(shell.body, shell.footer, cap.error || { message: "截图失败" }, startRegionOcr);
+        renderError(
+          shell.body,
+          shell.footer,
+          cap.error || { message: t("contentErrCaptureFailed", "Screenshot capture failed") },
+          retryThis
+        );
         return;
       }
 
@@ -798,7 +1132,7 @@
       try {
         base64 = await cropDataUrlToBase64(cap.data.dataUrl, rect);
       } catch (err) {
-        renderError(shell.body, shell.footer, { message: err.message }, startRegionOcr);
+        renderError(shell.body, shell.footer, { message: err.message }, retryThis);
         return;
       }
 
@@ -809,13 +1143,47 @@
         language: config.ocrLanguage || "auto",
       });
       if (!ocrRes.ok) {
-        renderError(shell.body, shell.footer, ocrRes.error, startRegionOcr);
+        renderError(shell.body, shell.footer, ocrRes.error, retryThis);
         return;
       }
+      const ocrText = (ocrRes.data?.text || "").trim();
+      const tableData =
+        ocrRes.data?.isTable && ocrRes.data?.table ? ocrRes.data.table : null;
+
+      if (autoTranslate && ocrText) {
+        const transRes = await sendRuntime({
+          type: "TRANSLATE_TEXT",
+          text: ocrText,
+          sourceLanguage:
+            config.sourceLanguage && config.sourceLanguage !== "auto"
+              ? config.sourceLanguage
+              : undefined,
+          targetLanguage: config.targetLanguage || "zh-Hans",
+        });
+        if (!transRes.ok) {
+          showTextResultCard({
+            title: t("contentTitleRegionOcrTransFailed", "Region Screenshot OCR (Translation failed)"),
+            text: ocrText,
+            tableData,
+            retryFn: retryThis,
+          });
+          return;
+        }
+        showTextResultCard({
+          title: t("contentTitleCaptureTranslate", "Capture & Translate"),
+          text: transRes.data?.translatedText || "",
+          sourceText: ocrText,
+          tableData,
+          retryFn: retryThis,
+        });
+        return;
+      }
+
       showTextResultCard({
-        title: "区域截图 OCR",
-        text: ocrRes.data?.text || "",
-        retryFn: startRegionOcr,
+        title: t("contentTitleRegionOcr", "Region Screenshot OCR"),
+        text: ocrText,
+        tableData,
+        retryFn: retryThis,
       });
     });
 
@@ -825,7 +1193,10 @@
   }
 
   async function runOcrImageUrl(url) {
-    const shell = showLoadingCard("图片 OCR 识别", "正在识别图片文字...");
+    const shell = showLoadingCard(
+      t("contentTitleImageOcr", "Image OCR"),
+      t("statusRecognizingImage", "Recognizing text in image...")
+    );
     const res = await sendRuntime({
       type: "OCR_IMAGE_URL",
       url,
@@ -835,21 +1206,137 @@
       renderError(shell.body, shell.footer, res.error, () => runOcrImageUrl(url));
       return;
     }
-    showTextResultCard({ title: "图片 OCR 识别", text: res.data?.text || "" });
+    const tableData = res.data?.isTable && res.data?.table ? res.data.table : null;
+    showTextResultCard({
+      title: t("contentTitleImageOcr", "Image OCR"),
+      text: res.data?.text || "",
+      tableData,
+    });
+  }
+
+  async function runOpenImageInApp(url) {
+    showToastBar(t("contentToastSendingApp", "Sending to XFileSuite..."));
+    const res = await sendRuntime({ type: "OPEN_IMAGE_URL_IN_APP", url });
+    if (!res.ok) {
+      showToastBar(res.error?.message || t("contentToastSendFailed", "Failed to send to XFileSuite"));
+      return;
+    }
+    showToastBar(
+      t("contentToastOpenedInApp", "Opened in XFileSuite: {0}", res.data?.fileName || t("contentImageFallback", "image"))
+    );
+  }
+
+  async function translateActiveInput() {
+    const el = document.activeElement;
+    if (!el) {
+      showToastBar(t("contentToastClickInput", "Click an input field first"));
+      return;
+    }
+    const isTextField =
+      el.tagName === "TEXTAREA" ||
+      (el.tagName === "INPUT" &&
+        ["text", "search", "url", "email", ""].includes((el.type || "").toLowerCase()));
+    const isContentEditable = Boolean(el.isContentEditable);
+    if (!isTextField && !isContentEditable) {
+      showToastBar(t("contentToastNotEditable", "The focused element is not editable"));
+      return;
+    }
+
+    let sourceText = "";
+    let origValue = "";
+    let selStart = 0;
+    let selEnd = 0;
+    if (isTextField) {
+      origValue = el.value || "";
+      selStart = el.selectionStart ?? 0;
+      selEnd = el.selectionEnd ?? 0;
+      sourceText = (selEnd > selStart ? origValue.slice(selStart, selEnd) : origValue).trim();
+    } else {
+      origValue = el.innerText || "";
+      const sel = window.getSelection();
+      const selected = sel && !sel.isCollapsed ? sel.toString().trim() : "";
+      sourceText = selected || origValue.trim();
+    }
+    if (!sourceText) {
+      showToastBar(t("contentToastInputEmpty", "The input field is empty"));
+      return;
+    }
+
+    showToastBar(t("contentToastTranslatingInput", "Translating input field..."));
+    const res = await sendRuntime({
+      type: "TRANSLATE_TEXT",
+      text: sourceText,
+      sourceLanguage:
+        config.sourceLanguage && config.sourceLanguage !== "auto"
+          ? config.sourceLanguage
+          : undefined,
+      targetLanguage: config.targetLanguage || "zh-Hans",
+    });
+    if (!res.ok) {
+      showToastBar(res.error?.message || t("contentToastInputFailed", "Failed to translate input field"));
+      return;
+    }
+    const translated = (res.data?.translatedText || "").trim();
+    if (!translated) return;
+
+    if (isTextField) {
+      if (selEnd > selStart) {
+        el.value = origValue.slice(0, selStart) + translated + origValue.slice(selEnd);
+      } else {
+        el.value = translated;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      showToastBar(
+        t("contentToastInputReplaced", "Replaced with translation"),
+        t("commonUndo", "Undo"),
+        () => {
+          el.value = origValue;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      );
+    } else {
+      const origHtml = el.innerHTML;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) {
+        document.execCommand("insertText", false, translated);
+      } else {
+        el.innerText = translated;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      showToastBar(
+        t("contentToastInputReplaced", "Replaced with translation"),
+        t("commonUndo", "Undo"),
+        () => {
+          el.innerHTML = origHtml;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      );
+    }
   }
 
   async function runAsrAudioUrl(url) {
-    const shell = showLoadingCard("音频语音识别", "正在提交音频并转写...");
+    const shell = showLoadingCard(
+      t("contentTitleAudioAsr", "Audio Transcription"),
+      t("statusTranscribing", "Submitting audio for transcription...")
+    );
     const res = await sendRuntime({ type: "ASR_AUDIO_URL", url });
     if (!res.ok) {
       renderError(shell.body, shell.footer, res.error, () => runAsrAudioUrl(url));
       return;
     }
-    showTextResultCard({ title: "音频语音识别", text: res.data?.text || "" });
+    showTextResultCard({
+      title: t("contentTitleAudioAsr", "Audio Transcription"),
+      text: res.data?.text || "",
+    });
   }
 
   async function runExtractVideoUrl(url) {
-    const shell = showLoadingCard("视频提取音频", "正在提取音轨...");
+    const shell = showLoadingCard(
+      t("contentTitleVideoExtract", "Video Audio Extraction"),
+      t("contentStatusExtractingAudio", "Extracting audio track...")
+    );
     const res = await sendRuntime({
       type: "EXTRACT_VIDEO_AUDIO_URL",
       url,
@@ -863,9 +1350,9 @@
     const d = res.data || {};
     const summary = d.transcript
       ? d.transcript
-      : `已提取音频文件：${d.fileName || "audio.mp3"}`;
+      : t("contentMsgExtractedAudioFile", "Extracted audio file: {0}", d.fileName || "audio.mp3");
     showTextResultCard({
-      title: "视频提取音频",
+      title: t("contentTitleVideoExtract", "Video Audio Extraction"),
       text: summary,
       downloadUrl: d.downloadUrl || "",
       downloadName: d.fileName || "audio.mp3",
@@ -876,6 +1363,7 @@
     if (isPasswordOrOwnTarget(e.target)) return;
     if (regionOverlayEl) return;
     if (config.selectionMode === "off") return;
+    if (getCurrentSiteRule().disableSelection) return;
 
     setTimeout(() => {
       const info = getSelectionInfo();
@@ -892,9 +1380,290 @@
     }, 10);
   });
 
+  let pageBarEl = null;
+  let pageTransRunId = 0;
+  let pageTransMode = "bilingual";
+  const pageTransItems = [];
+
+  function removePageBar() {
+    if (pageBarEl) {
+      pageBarEl.remove();
+      pageBarEl = null;
+    }
+  }
+
+  const SKIP_TEXT_PARENT_TAGS = new Set([
+    "SCRIPT",
+    "STYLE",
+    "NOSCRIPT",
+    "CODE",
+    "PRE",
+    "SVG",
+    "TEXTAREA",
+    "INPUT",
+    "SELECT",
+    "OPTION",
+    "KBD",
+    "SAMP",
+    "CANVAS",
+    "VIDEO",
+    "AUDIO",
+  ]);
+  const SKIP_CLOSEST_SELECTOR = `#${HOST_ID}, [data-xfs-page-trans='1'], pre, code, kbd, samp, svg, [contenteditable='true'], [translate='no'], .notranslate`;
+  const LONG_BLOCK_TAGS = new Set([
+    "P",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "LI",
+    "BLOCKQUOTE",
+    "DD",
+    "DT",
+    "FIGCAPTION",
+  ]);
+
+  function applyPageItemMode(item, mode) {
+    if (!item.node || !item.node.isConnected) return;
+    if (mode === "replace") {
+      if (item.transNode && item.transNode.isConnected) {
+        item.transNode.remove();
+      }
+      item.node.nodeValue = `${item.leading}${item.translated}${item.trailing}`;
+    } else {
+      item.node.nodeValue = item.origValue;
+      if (!item.transNode) {
+        const span = document.createElement("span");
+        span.setAttribute("data-xfs-page-trans", "1");
+        if (item.isBlock) {
+          span.style.cssText =
+            "display:block;margin-top:4px;padding:2px 0 2px 8px;border-left:2px solid #2563eb;color:inherit;opacity:0.86;font-size:0.95em;line-height:1.55;";
+          span.textContent = item.translated;
+        } else {
+          span.style.cssText =
+            "margin-left:4px;color:inherit;opacity:0.78;font-size:0.9em;";
+          span.textContent = `(${item.translated})`;
+        }
+        item.transNode = span;
+      }
+      if (!item.transNode.isConnected && item.node.parentNode) {
+        item.node.parentNode.insertBefore(item.transNode, item.node.nextSibling);
+      }
+    }
+  }
+
+  function clearPageTranslation() {
+    pageTransRunId++;
+    document.querySelectorAll("[data-xfs-page-trans='1']").forEach((n) => n.remove());
+    pageTransItems.forEach((item) => {
+      if (item.node && item.node.isConnected) {
+        item.node.nodeValue = item.origValue;
+      }
+    });
+    pageTransItems.length = 0;
+    removePageBar();
+  }
+
+  function renderPageBar(text) {
+    const root = ensureShadow();
+    if (!pageBarEl) {
+      pageBarEl = document.createElement("div");
+      pageBarEl.className = "xfs-page-bar";
+      pageBarEl.addEventListener("mousedown", (e) => e.stopPropagation());
+      pageBarEl.addEventListener("mouseup", (e) => e.stopPropagation());
+      root.appendChild(pageBarEl);
+    }
+    pageBarEl.innerHTML = "";
+    const status = document.createElement("span");
+    status.textContent = text;
+    const biBtn = document.createElement("button");
+    biBtn.type = "button";
+    biBtn.className = pageTransMode === "bilingual" ? "active" : "";
+    biBtn.textContent = t("contentBarBilingual", "Bilingual");
+    biBtn.addEventListener("click", () => {
+      pageTransMode = "bilingual";
+      pageTransItems.forEach((it) => applyPageItemMode(it, pageTransMode));
+      renderPageBar(text);
+    });
+    const repBtn = document.createElement("button");
+    repBtn.type = "button";
+    repBtn.className = pageTransMode === "replace" ? "active" : "";
+    repBtn.textContent = t("contentBarReplace", "Translation only");
+    repBtn.addEventListener("click", () => {
+      pageTransMode = "replace";
+      pageTransItems.forEach((it) => applyPageItemMode(it, pageTransMode));
+      renderPageBar(text);
+    });
+    const restoreBtn = document.createElement("button");
+    restoreBtn.type = "button";
+    restoreBtn.textContent = t("contentBarRestore", "Restore");
+    restoreBtn.addEventListener("click", clearPageTranslation);
+    pageBarEl.append(status, biBtn, repBtn, restoreBtn);
+  }
+
+  function isElementVisible(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    const style = window.getComputedStyle(el);
+    if (
+      style.display === "none" ||
+      style.visibility === "hidden" ||
+      style.opacity === "0"
+    ) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  function isTranslatableText(trimmed) {
+    if (trimmed.length < 2) return false;
+    if (/^[\d\s\p{P}\p{S}]+$/u.test(trimmed)) return false;
+    if (/^https?:\/\/\S+$/i.test(trimmed)) return false;
+    if (/^[\w.+-]+@[\w.-]+\.\w+$/i.test(trimmed)) return false;
+    return true;
+  }
+
+  function collectTranslatableTextNodes() {
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (SKIP_TEXT_PARENT_TAGS.has(parent.tagName)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (parent.closest(SKIP_CLOSEST_SELECTOR)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const raw = node.nodeValue || "";
+          const trimmed = raw.trim();
+          if (!isTranslatableText(trimmed)) return NodeFilter.FILTER_REJECT;
+          if (!isElementVisible(parent)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      }
+    );
+    const viewportH =
+      window.innerHeight || document.documentElement.clientHeight || 800;
+    const items = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      const origValue = current.nodeValue || "";
+      const match = origValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const leading = match ? match[1] : "";
+      const trimmed = match ? match[2] : origValue.trim();
+      const trailing = match ? match[3] : "";
+      if (!trimmed) continue;
+      const parent = current.parentElement;
+      const parentTag = parent?.tagName || "";
+      const isBlock = trimmed.length >= 20 && LONG_BLOCK_TAGS.has(parentTag);
+      const rect = parent?.getBoundingClientRect?.();
+      let _priority = 3;
+      let _sortKey = 0;
+      if (rect) {
+        if (rect.bottom >= 0 && rect.top <= viewportH) {
+          _priority = 0;
+          _sortKey = rect.top;
+        } else if (rect.top > viewportH) {
+          _priority = 1;
+          _sortKey = rect.top;
+        } else if (rect.bottom < 0) {
+          _priority = 2;
+          _sortKey = Math.abs(rect.bottom);
+        }
+      }
+      items.push({
+        node: current,
+        origValue,
+        leading,
+        trimmed,
+        trailing,
+        translated: "",
+        isBlock,
+        transNode: null,
+        _priority,
+        _sortKey,
+        _order: items.length,
+      });
+    }
+    items.sort((a, b) => {
+      if (a._priority !== b._priority) return a._priority - b._priority;
+      if (a._sortKey !== b._sortKey) return a._sortKey - b._sortKey;
+      return a._order - b._order;
+    });
+    return items;
+  }
+
+  async function startPageTranslation(mode = "bilingual") {
+    clearPageTranslation();
+    pageTransMode = mode === "replace" ? "replace" : "bilingual";
+    const runId = ++pageTransRunId;
+    const nodes = collectTranslatableTextNodes();
+    if (!nodes.length) {
+      renderPageBar(t("contentPageNoText", "No translatable text found"));
+      return;
+    }
+
+    const groups = new Map();
+    for (const item of nodes) {
+      const bucket = groups.get(item.trimmed);
+      if (bucket) {
+        bucket.push(item);
+      } else {
+        groups.set(item.trimmed, [item]);
+      }
+    }
+    const uniqueTexts = Array.from(groups.keys());
+    renderPageBar(t("contentPageProgress", "Translating {0}/{1}", 0, uniqueTexts.length));
+
+    let done = 0;
+    let batchIndex = 0;
+    for (let i = 0; i < uniqueTexts.length; ) {
+      if (runId !== pageTransRunId) return;
+      const batchSize = batchIndex < 2 ? 6 : batchIndex < 4 ? 10 : 15;
+      batchIndex += 1;
+      const chunk = uniqueTexts.slice(i, i + batchSize);
+      i += chunk.length;
+      const res = await sendRuntime({
+        type: "TRANSLATE_BATCH",
+        texts: chunk,
+        sourceLanguage: config.sourceLanguage && config.sourceLanguage !== "auto" ? config.sourceLanguage : undefined,
+        targetLanguage: config.targetLanguage || "zh-Hans",
+      });
+      if (runId !== pageTransRunId) return;
+      if (!res.ok) {
+        renderPageBar(res.error?.message || t("contentPageFailed", "Page translation failed"));
+        return;
+      }
+      const translatedList = Array.isArray(res.data?.translatedTexts)
+        ? res.data.translatedTexts
+        : [];
+      chunk.forEach((origText, idx) => {
+        const translated = (translatedList[idx] || "").trim();
+        if (!translated || translated === origText) return;
+        const targets = groups.get(origText) || [];
+        targets.forEach((item) => {
+          item.translated = translated;
+          pageTransItems.push(item);
+          applyPageItemMode(item, pageTransMode);
+        });
+      });
+      done += chunk.length;
+      renderPageBar(
+        t("contentPageProgress", "Translating {0}/{1}", Math.min(done, uniqueTexts.length), uniqueTexts.length)
+      );
+    }
+    renderPageBar(t("contentPageDone", "Translated {0} segments", pageTransItems.length));
+  }
+
   document.addEventListener("mousedown", (e) => {
     if (isPasswordOrOwnTarget(e.target)) return;
     hideIcon();
+    hideCard();
   });
 
   document.addEventListener("keyup", (e) => {
@@ -904,6 +1673,7 @@
       return;
     }
     if (isPasswordOrOwnTarget(e.target)) return;
+    if (getCurrentSiteRule().disableSelection) return;
     if (e.shiftKey && config.selectionMode === "icon") {
       const info = getSelectionInfo();
       if (info) showSelectionIcon(info.text, info.rect);
@@ -925,8 +1695,24 @@
         sendResponse({ ok: true });
         break;
       }
+      case "TRANSLATE_ACTIVE_INPUT":
+        translateActiveInput();
+        sendResponse({ ok: true });
+        break;
+      case "START_PAGE_TRANSLATION":
+        startPageTranslation(msg.mode || "bilingual");
+        sendResponse({ ok: true });
+        break;
+      case "CLEAR_PAGE_TRANSLATION":
+        clearPageTranslation();
+        sendResponse({ ok: true });
+        break;
       case "START_REGION_OCR":
-        startRegionOcr();
+        startRegionOcr({ autoTranslate: msg.autoTranslate });
+        sendResponse({ ok: true });
+        break;
+      case "START_OPEN_IMAGE_IN_APP":
+        if (msg.url) runOpenImageInApp(msg.url);
         sendResponse({ ok: true });
         break;
       case "START_OCR_IMAGE_URL":
@@ -956,20 +1742,20 @@
             index: audios.length,
             src: rawUrl,
             duration,
-            label: label || `网页音频 #${audios.length + 1}`,
+            label: label || t("contentPageAudioLabel", "Web audio #{0}", audios.length + 1),
           });
         };
         document.querySelectorAll("audio").forEach((a, idx) => {
           const src = a.currentSrc || a.src || a.querySelector("source")?.src || "";
           const dur = Number.isFinite(a.duration) ? Math.round(a.duration) : null;
-          addAudio(src, a.getAttribute("title") || `网页音频 #${idx + 1}`, dur);
+          addAudio(src, a.getAttribute("title") || t("contentPageAudioLabel", "Web audio #{0}", idx + 1), dur);
         });
         const audioExtRe = /\.(mp3|wav|m4a|ogg|flac|aac)(?:[?#].*)?$/i;
         document.querySelectorAll("a[href]").forEach((link) => {
           const href = link.href || "";
           if (!audioExtRe.test(href)) return;
           const text = (link.textContent || "").trim();
-          let fallback = "音频链接";
+          let fallback = t("contentAudioLinkFallback", "Audio link");
           try {
             const name = new URL(href).pathname.split("/").filter(Boolean).pop();
             if (name) fallback = decodeURIComponent(name);
@@ -992,7 +1778,7 @@
             index: idx,
             src: v.currentSrc || v.src || v.querySelector("source")?.src || "",
             duration: Number.isFinite(v.duration) ? Math.round(v.duration) : null,
-            label: v.getAttribute("title") || `网页视频 #${idx + 1}`,
+            label: v.getAttribute("title") || t("contentPageVideoLabel", "Web video #{0}", idx + 1),
           })
         );
         sendResponse({

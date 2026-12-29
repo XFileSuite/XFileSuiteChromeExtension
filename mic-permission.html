@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>授予麦克风权限 - XFileSuite Helper</title>
+  <title data-i18n="micPageTitle">Grant Microphone Permission - XFileSuite</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -90,12 +90,12 @@
   <main class="card">
     <div class="header">
       <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
-      <h1>授予麦克风权限</h1>
+      <h1 data-i18n="micHeading">Grant Microphone Permission</h1>
     </div>
-    <p>Chrome 不允许在扩展弹窗内直接弹出麦克风授权框。请在此页面完成一次授权，之后即可在插件弹窗的“音频识别”中正常录音。</p>
-    <div id="statusBox" class="status">准备请求麦克风权限...</div>
-    <button id="grantBtn" type="button">授予麦克风权限</button>
+    <p data-i18n="micDesc">Chrome does not allow microphone prompts inside extension popups. Grant permission once here to record audio in the extension popup.</p>
+    <div id="statusBox" class="status" data-i18n="micStatusReady">Preparing microphone permission request...</div>
+    <button id="grantBtn" type="button" data-i18n="micBtnGrant">Grant Microphone Access</button>
   </main>
-  <script src="mic-permission.js"></script>
+  <script type="module" src="mic-permission.js"></script>
 </body>
 </html>

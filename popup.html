@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XFileSuite Helper</title>
+  <title data-i18n="extShortName">XFileSuite</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -11,133 +11,236 @@
     <div class="brand">
       <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
       <span class="brand-name">XFileSuite</span>
-      <span id="statusBadge" class="status-badge" title="点击打开设置">检测中...</span>
+      <span id="statusBadge" class="status-badge" title="Click to open settings" data-i18n="popupStatusChecking" data-i18n-title="popupStatusTitle">Checking...</span>
     </div>
-    <button id="openOptionsBtn" class="icon-btn" type="button" title="设置">⚙</button>
+    <button id="openOptionsBtn" class="icon-btn" type="button" title="Settings" data-i18n-title="commonSettings">⚙</button>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="translate" type="button">翻译</button>
-    <button class="tab" data-tab="ocr" type="button">截图 OCR</button>
-    <button class="tab" data-tab="audio" type="button">音频识别</button>
-    <button class="tab" data-tab="video" type="button">视频提取</button>
+    <button class="tab active" data-tab="translate" type="button" data-i18n="popupTabTranslate">Translate</button>
+    <button class="tab" data-tab="ocr" type="button" data-i18n="popupTabOcr">Screenshot OCR</button>
+    <button class="tab" data-tab="toolbox" type="button" data-i18n="popupTabToolbox">Toolbox</button>
   </nav>
 
   <main class="tab-panels">
     <section id="panel-translate" class="panel active">
-      <div class="quick-row">
-        <label class="field-inline">
-          <span>划词模式</span>
-          <select id="selectionModeSelect">
-            <option value="icon">显示图标</option>
-            <option value="auto">自动翻译</option>
-            <option value="off">关闭</option>
+      <div class="section-card">
+        <div class="card-title" data-i18n="popupPageTransTitle">Webpage Translation</div>
+        <div class="lang-row">
+          <select id="sourceLangSelect" title="Source language" data-i18n-title="popupSourceLangTitle"></select>
+          <button id="swapLangBtn" class="ghost-btn small" type="button" title="Swap source and target languages" data-i18n-title="commonSwapLanguages">⇄</button>
+          <select id="targetLangSelect" title="Target language" data-i18n-title="popupTargetLangTitle"></select>
+        </div>
+        <div class="actions">
+          <button id="pageTranslateBtn" class="primary-btn flex-1" type="button" data-i18n="popupBtnBilingual">Bilingual</button>
+          <button id="pageTranslateReplaceBtn" class="ghost-btn flex-1" type="button" data-i18n="popupBtnReplace">Replace</button>
+          <button id="clearPageTranslateBtn" class="ghost-btn" type="button" data-i18n="popupBtnRestore">Restore</button>
+        </div>
+        <div id="siteRuleBar" class="site-rule-bar" hidden>
+          <div class="site-rule-row">
+            <span id="siteRuleHost" class="site-host"></span>
+            <label class="check-inline">
+              <input id="siteDisableSelectionCheck" type="checkbox" />
+              <span data-i18n="popupSiteDisableSelection">Disable selection</span>
+            </label>
+          </div>
+          <label class="field-inline">
+            <span data-i18n="popupSiteAutoTranslate">Auto-translate on visit</span>
+            <select id="siteAutoTranslateSelect">
+              <option value="off" data-i18n="popupOptOff">Off</option>
+              <option value="bilingual" data-i18n="popupBtnBilingual">Bilingual</option>
+              <option value="replace" data-i18n="popupBtnReplace">Replace</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-title-row">
+          <span class="card-title" data-i18n="popupTextSelectionTitle">Text &amp; Selection</span>
+          <select id="selectionModeSelect" class="compact-select" title="Selection mode" data-i18n-title="popupSelModeTitle">
+            <option value="icon" data-i18n="popupSelModeIcon">Select: Icon</option>
+            <option value="auto" data-i18n="popupSelModeAuto">Select: Auto</option>
+            <option value="off" data-i18n="popupSelModeOff">Select: Off</option>
           </select>
-        </label>
+        </div>
+        <textarea id="translateInput" placeholder="Enter or paste text to translate..." data-i18n-placeholder="popupTranslatePlaceholder"></textarea>
+        <div class="actions">
+          <button id="translateBtn" class="primary-btn" type="button" data-i18n="popupBtnTranslate">Translate</button>
+          <button id="copyTranslateBtn" class="ghost-btn" type="button" disabled data-i18n="popupBtnCopyTranslation">Copy Translation</button>
+          <label class="check-inline right-auto">
+            <input id="lineByLineCheck" type="checkbox" />
+            <span data-i18n="popupCheckLineByLine">Line by line</span>
+          </label>
+        </div>
+        <div id="translateResult" class="result-box muted" data-i18n="popupTranslateResultPlaceholder">Translation will appear here</div>
       </div>
-      <div class="lang-row">
-        <select id="sourceLangSelect" title="源语言"></select>
-        <button id="swapLangBtn" class="ghost-btn small" type="button" title="互换源语言与目标语言">⇄</button>
-        <select id="targetLangSelect" title="目标语言"></select>
-      </div>
-      <textarea id="translateInput" placeholder="输入或粘贴要翻译的文字..."></textarea>
-      <div class="actions">
-        <button id="translateBtn" class="primary-btn" type="button">翻译</button>
-        <button id="copyTranslateBtn" class="ghost-btn" type="button" disabled>复制译文</button>
-      </div>
-      <div id="translateResult" class="result-box muted">译文将显示在这里</div>
     </section>
 
     <section id="panel-ocr" class="panel">
-      <div class="quick-row">
-        <label class="field-inline">
-          <span>识别语言</span>
-          <select id="ocrLangSelect"></select>
-        </label>
-      </div>
-      <button id="regionOcrBtn" class="primary-btn full" type="button">
-        框选网页截图 OCR（Alt+Shift+O）
-      </button>
-      <div class="file-row">
-        <label class="file-picker">
-          <input id="ocrFileInput" type="file" accept="image/*" />
-          <span id="ocrFileName">或选择 / 拖拽本地图片识别</span>
-        </label>
-      </div>
-      <div class="actions">
-        <button id="ocrImageBtn" class="primary-btn" type="button">识别图片</button>
-        <button id="copyOcrBtn" class="ghost-btn" type="button" disabled>复制</button>
-      </div>
-      <div id="ocrResult" class="result-box muted">OCR 识别结果将显示在这里</div>
-      <div class="sub-actions">
-        <button id="translateOcrBtn" class="link-btn" type="button" hidden>一键翻译识别结果 →</button>
-      </div>
-    </section>
-
-    <section id="panel-audio" class="panel">
-      <div class="file-row">
-        <label class="file-picker">
-          <input id="audioFileInput" type="file" accept="audio/*" />
-          <span id="audioFileName">选择或拖拽音频文件</span>
-        </label>
-      </div>
-      <div class="page-video-row">
-        <select id="pageAudioSelect">
-          <option value="">或选择当前网页探测到的音频</option>
-        </select>
-        <button id="refreshAudiosBtn" class="ghost-btn small" type="button">刷新</button>
-      </div>
-      <div class="actions">
-        <button id="recordAudioBtn" class="ghost-btn" type="button">开始录音</button>
-        <button id="transcribeBtn" class="primary-btn" type="button">开始识别</button>
-        <button id="copyAudioBtn" class="ghost-btn" type="button" disabled>复制</button>
-      </div>
-      <div id="audioResult" class="result-box muted">识别结果将显示在这里</div>
-      <div class="sub-actions">
-        <button id="translateAudioBtn" class="link-btn" type="button" hidden>一键翻译识别结果 →</button>
+      <div class="section-card">
+        <div class="quick-row">
+          <label class="field-inline">
+            <span data-i18n="popupOcrLangLabel">Language</span>
+            <select id="ocrLangSelect"></select>
+          </label>
+          <label class="check-inline">
+            <input id="ocrAutoTranslateCheck" type="checkbox" />
+            <span data-i18n="popupOcrAutoTranslate">Auto-translate capture</span>
+          </label>
+        </div>
+        <div id="ocrTargetLangRow" class="quick-row" hidden>
+          <label class="field-inline">
+            <span data-i18n="popupTargetLangTitle">Target language</span>
+            <select id="ocrTargetLangSelect"></select>
+          </label>
+        </div>
+        <button id="regionOcrBtn" class="primary-btn full" type="button" data-i18n="popupBtnRegionOcr">
+          Capture Region OCR (Alt+Shift+O)
+        </button>
+        <div class="file-row">
+          <label class="file-picker">
+            <input id="ocrFileInput" type="file" accept="image/*" />
+            <span id="ocrFileName" data-i18n="popupOcrFileDefault">Or choose / drop a local image</span>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="ocrImageBtn" class="primary-btn" type="button" data-i18n="popupBtnRecognizeImage">Recognize Image</button>
+          <button id="copyOcrBtn" class="ghost-btn" type="button" disabled data-i18n="commonCopy">Copy</button>
+        </div>
+        <div id="ocrResult" class="result-box muted" data-i18n="popupOcrResultPlaceholder">OCR result will appear here</div>
+        <div id="ocrTableExportRow" class="actions" hidden>
+          <button id="copyOcrTsvBtn" class="ghost-btn" type="button" data-i18n="popupBtnCopyTsv">Copy TSV</button>
+          <button id="exportOcrCsvBtn" class="ghost-btn" type="button" data-i18n="popupBtnExportCsv">Export CSV</button>
+          <button id="exportOcrTsvBtn" class="ghost-btn" type="button" data-i18n="popupBtnExportTsv">Export TSV</button>
+        </div>
+        <div class="sub-actions">
+          <button id="translateOcrBtn" class="link-btn" type="button" hidden data-i18n="popupBtnTranslateResultLink">Translate result →</button>
+        </div>
       </div>
     </section>
 
-    <section id="panel-video" class="panel">
-      <div class="file-row">
-        <label class="file-picker">
-          <input id="videoFileInput" type="file" accept="video/*" />
-          <span id="videoFileName">选择或拖拽本地视频文件</span>
-        </label>
+    <section id="panel-toolbox" class="panel">
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" data-tool="audio" type="button" data-i18n="popupToolAudio">Audio Transcribe</button>
+        <button class="seg-btn" data-tool="video" type="button" data-i18n="popupToolVideo">Video to Audio</button>
       </div>
-      <div class="page-video-row">
-        <select id="pageVideoSelect">
-          <option value="">或选择当前网页探测到的视频</option>
-        </select>
-        <button id="refreshVideosBtn" class="ghost-btn small" type="button">刷新</button>
+
+      <div id="tool-audio" class="tool-pane active">
+        <div class="section-card toolbox-card">
+          <div class="step-block">
+            <div class="step-label" data-i18n="popupStepSelectSource">Source</div>
+            <div class="source-row">
+              <label class="file-picker compact flex-1">
+                <input id="audioFileInput" type="file" accept="audio/*" />
+                <span id="audioFileName" data-i18n="popupAudioFileDefault">Choose or drop audio file</span>
+              </label>
+              <button id="recordAudioBtn" class="ghost-btn small nowrap" type="button" data-i18n="popupBtnStartRecord">Record</button>
+            </div>
+            <div class="page-video-row">
+              <select id="pageAudioSelect">
+                <option value="" data-i18n="popupPageAudioDefault">Or pick audio detected on this page</option>
+              </select>
+              <button id="refreshAudiosBtn" class="ghost-btn icon-sq" type="button" title="Refresh page audio" data-i18n-title="popupRefreshAudiosTitle">↻</button>
+            </div>
+          </div>
+
+          <div class="option-panel">
+            <div class="quick-row option-row">
+              <label class="check-inline">
+                <input id="audioExportSrtCheck" type="checkbox" />
+                <span data-i18n="popupCheckExportSrt">Generate SRT subtitle</span>
+              </label>
+              <label class="check-inline">
+                <input id="audioBilingualSrtCheck" type="checkbox" />
+                <span data-i18n="popupCheckBilingualSrt">Bilingual subtitle</span>
+              </label>
+            </div>
+          </div>
+
+          <button id="transcribeBtn" class="primary-btn full" type="button" data-i18n="popupBtnStartTranscribe">Start Transcription</button>
+
+          <div class="result-block">
+            <div class="result-header">
+              <span class="step-label" data-i18n="popupLabelResult">Result</span>
+              <div class="mini-actions">
+                <button id="copyAudioBtn" class="ghost-btn xs" type="button" disabled data-i18n="commonCopy">Copy</button>
+                <button id="downloadAudioSrtBtn" class="ghost-btn xs" type="button" disabled data-i18n="popupBtnDownloadSrt">Download SRT</button>
+              </div>
+            </div>
+            <div id="audioResult" class="result-box muted" data-i18n="popupAudioResultPlaceholder">Transcription result will appear here</div>
+            <div class="sub-actions">
+              <button id="translateAudioBtn" class="link-btn" type="button" hidden data-i18n="popupBtnTranslateResultLink">Translate result →</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="quick-row">
-        <label class="field-inline">
-          <span>格式</span>
-          <select id="videoFormatSelect">
-            <option value="mp3">MP3</option>
-            <option value="wav">WAV</option>
-            <option value="m4a">M4A</option>
-          </select>
-        </label>
-        <label class="check-inline">
-          <input id="videoTranscribeCheck" type="checkbox" checked />
-          <span>提取后自动语音识别</span>
-        </label>
+
+      <div id="tool-video" class="tool-pane">
+        <div class="section-card toolbox-card">
+          <div class="step-block">
+            <div class="step-label" data-i18n="popupStepSelectSource">Source</div>
+            <label class="file-picker compact">
+              <input id="videoFileInput" type="file" accept="video/*" />
+              <span id="videoFileName" data-i18n="popupVideoFileDefault">Choose or drop local video file</span>
+            </label>
+            <div class="page-video-row">
+              <select id="pageVideoSelect">
+                <option value="" data-i18n="popupPageVideoDefault">Or pick video detected on this page</option>
+              </select>
+              <button id="refreshVideosBtn" class="ghost-btn icon-sq" type="button" title="Refresh page video" data-i18n-title="popupRefreshVideosTitle">↻</button>
+            </div>
+          </div>
+
+          <div class="option-panel">
+            <div class="quick-row option-row">
+              <label class="field-inline">
+                <span data-i18n="popupLabelFormat">Format</span>
+                <select id="videoFormatSelect">
+                  <option value="mp3">MP3</option>
+                  <option value="wav">WAV</option>
+                  <option value="m4a">M4A</option>
+                </select>
+              </label>
+              <label class="check-inline">
+                <input id="videoTranscribeCheck" type="checkbox" checked />
+                <span data-i18n="popupCheckAutoTranscribe">Auto transcribe</span>
+              </label>
+            </div>
+            <div class="quick-row option-row">
+              <label class="check-inline">
+                <input id="videoExportSrtCheck" type="checkbox" />
+                <span data-i18n="popupCheckExportSrt">Generate SRT subtitle</span>
+              </label>
+              <label class="check-inline">
+                <input id="videoBilingualSrtCheck" type="checkbox" />
+                <span data-i18n="popupCheckBilingualSrt">Bilingual subtitle</span>
+              </label>
+            </div>
+          </div>
+
+          <button id="extractVideoBtn" class="primary-btn full" type="button" data-i18n="popupBtnExtractAudio">Extract Audio</button>
+
+          <div class="result-block">
+            <div class="result-header">
+              <span class="step-label" data-i18n="popupLabelProcessResult">Output</span>
+              <div class="mini-actions">
+                <button id="downloadAudioBtn" class="ghost-btn xs" type="button" disabled data-i18n="popupBtnDownloadAudio">Download Audio</button>
+                <button id="downloadVideoSrtBtn" class="ghost-btn xs" type="button" disabled data-i18n="popupBtnDownloadSrt">Download SRT</button>
+              </div>
+            </div>
+            <div id="videoResult" class="result-box muted" data-i18n="popupVideoResultPlaceholder">Extraction status and transcript will appear here</div>
+          </div>
+        </div>
       </div>
-      <div class="actions">
-        <button id="extractVideoBtn" class="primary-btn" type="button">提取音频</button>
-        <button id="downloadAudioBtn" class="ghost-btn" type="button" disabled>下载音频</button>
-      </div>
-      <div id="videoResult" class="result-box muted">提取状态与转写文本将显示在这里</div>
     </section>
   </main>
 
   <footer class="footer">
-    <span class="footer-brand">XFileSuite · 多格式文件工作台</span>
+    <span class="footer-brand" data-i18n="popupFooterBrand">XFileSuite · Multi-format Workbench</span>
     <span class="footer-links">
-      <a href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer">访问官网</a>
-      <a href="https://xfilesuite.com/privacy.html" target="_blank" rel="noopener noreferrer">隐私政策</a>
+      <a href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer" data-i18n="popupFooterWebsite">Website</a>
+      <a href="https://xfilesuite.com/privacy.html" target="_blank" rel="noopener noreferrer" data-i18n="popupFooterPrivacy">Privacy</a>
     </span>
   </footer>
 

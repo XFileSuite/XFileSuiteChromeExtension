@@ -1,46 +1,80 @@
+import { getCurrentLocale, getFlatMessages, initI18n, t } from "./shared/i18n.js";
 import {
   checkHealth,
   extractVideoAudio,
   getConfig,
   normalizeError,
   ocrImage,
+  openFileInApp,
   transcribeAudio,
+  translateBatch,
   translateText,
 } from "./shared/protocol.js";
 
 const MENU_IDS = {
   TRANSLATE_SELECTION: "xfs-translate-selection",
+  TRANSLATE_INPUT: "xfs-translate-input",
+  TRANSLATE_PAGE: "xfs-translate-page",
+  TRANSLATE_PAGE_REPLACE: "xfs-translate-page-replace",
   OCR_IMAGE: "xfs-ocr-image",
   OCR_REGION: "xfs-ocr-region",
+  OCR_REGION_TRANSLATE: "xfs-ocr-region-translate",
+  OPEN_IMAGE_IN_APP: "xfs-open-image-in-app",
   ASR_AUDIO: "xfs-asr-audio",
   EXTRACT_VIDEO: "xfs-extract-video",
 };
 
-function createMenus() {
+async function createMenus() {
+  await initI18n();
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_IDS.TRANSLATE_SELECTION,
-      title: "使用 XFileSuite 翻译选中文字",
+      title: t("menuTranslateSelection"),
       contexts: ["selection"],
     });
     chrome.contextMenus.create({
+      id: MENU_IDS.TRANSLATE_INPUT,
+      title: t("menuTranslateInput"),
+      contexts: ["editable"],
+    });
+    chrome.contextMenus.create({
+      id: MENU_IDS.TRANSLATE_PAGE,
+      title: t("menuTranslatePageBilingual"),
+      contexts: ["page", "frame"],
+    });
+    chrome.contextMenus.create({
+      id: MENU_IDS.TRANSLATE_PAGE_REPLACE,
+      title: t("menuTranslatePageReplace"),
+      contexts: ["page", "frame"],
+    });
+    chrome.contextMenus.create({
       id: MENU_IDS.OCR_IMAGE,
-      title: "使用 XFileSuite OCR 识别图片文字",
+      title: t("menuOcrImage"),
+      contexts: ["image"],
+    });
+    chrome.contextMenus.create({
+      id: MENU_IDS.OPEN_IMAGE_IN_APP,
+      title: t("menuOpenImageInApp"),
       contexts: ["image"],
     });
     chrome.contextMenus.create({
       id: MENU_IDS.OCR_REGION,
-      title: "使用 XFileSuite 框选截图 OCR",
+      title: t("menuOcrRegion"),
       contexts: ["page", "frame", "selection", "image"],
     });
     chrome.contextMenus.create({
+      id: MENU_IDS.OCR_REGION_TRANSLATE,
+      title: t("menuOcrRegionTranslate"),
+      contexts: ["page", "frame", "image"],
+    });
+    chrome.contextMenus.create({
       id: MENU_IDS.ASR_AUDIO,
-      title: "使用 XFileSuite 语音识别此音频",
+      title: t("menuAsrAudio"),
       contexts: ["audio"],
     });
     chrome.contextMenus.create({
       id: MENU_IDS.EXTRACT_VIDEO,
-      title: "使用 XFileSuite 提取此视频音频",
+      title: t("menuExtractVideo"),
       contexts: ["video"],
     });
   });
@@ -48,6 +82,16 @@ function createMenus() {
 
 chrome.runtime.onInstalled.addListener(() => {
   createMenus();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  createMenus();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.uiLanguage) {
+    createMenus();
+  }
 });
 
 async function sendToTab(tabId, message) {
@@ -67,22 +111,46 @@ async function sendToTab(tabId, message) {
   }
 }
 
-async function fetchUrlAsBase64(url) {
+async function fetchUrlAsBase64(url, maxBytes = 20 * 1024 * 1024) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw normalizeError({ message: t("errInvalidImageUrl") });
+  }
+  if (!["http:", "https:", "data:"].includes(parsed.protocol)) {
+    throw normalizeError({ message: t("errUnsupportedImageProtocol") });
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
   let res;
   try {
-    res = await fetch(url);
-  } catch {
-    throw normalizeError({
-      message: "该网站限制直接读取图片，请改用「区域截图 OCR」（Alt+Shift+O）框选识别。",
-    });
+    res = await fetch(url, { signal: controller.signal });
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      throw normalizeError({ message: t("errImageFetchTimeout") });
+    }
+    throw normalizeError({ message: t("errImageFetchBlocked") });
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) {
+    throw normalizeError({ message: t("errImageFetchHttp", res.status) });
+  }
+  const declaredLen = Number(res.headers.get("content-length") || "0");
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
     throw normalizeError({
-      message: `拉取图片失败（HTTP ${res.status}），可改用「区域截图 OCR」（Alt+Shift+O）框选识别。`,
+      message: t("errImageTooLargeMax", Math.round(maxBytes / 1024 / 1024)),
     });
   }
   const mimeType = res.headers.get("content-type")?.split(";")[0] || "application/octet-stream";
   const buffer = await res.arrayBuffer();
+  if (buffer.byteLength > maxBytes) {
+    throw normalizeError({
+      message: t("errImageTooLargeMax", Math.round(maxBytes / 1024 / 1024)),
+    });
+  }
   const bytes = new Uint8Array(buffer);
   const chunkSize = 0x8000;
   let binary = "";
@@ -119,52 +187,92 @@ function guessFileName(url, fallback) {
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const tabId = tab?.id;
   if (!tabId) return;
-
-  switch (info.menuItemId) {
-    case MENU_IDS.TRANSLATE_SELECTION:
-      await sendToTab(tabId, {
-        type: "TRANSLATE_TEXT_IN_PAGE",
-        text: info.selectionText || "",
-      });
-      break;
-    case MENU_IDS.OCR_REGION:
-      await sendToTab(tabId, { type: "START_REGION_OCR" });
-      break;
-    case MENU_IDS.OCR_IMAGE:
-      await sendToTab(tabId, {
-        type: "START_OCR_IMAGE_URL",
-        url: info.srcUrl || "",
-      });
-      break;
-    case MENU_IDS.ASR_AUDIO:
-      await sendToTab(tabId, {
-        type: "START_ASR_AUDIO_URL",
-        url: info.srcUrl || "",
-      });
-      break;
-    case MENU_IDS.EXTRACT_VIDEO:
-      await sendToTab(tabId, {
-        type: "START_EXTRACT_VIDEO_URL",
-        url: info.srcUrl || "",
-      });
-      break;
-    default:
-      break;
+  try {
+    switch (info.menuItemId) {
+      case MENU_IDS.TRANSLATE_SELECTION:
+        await sendToTab(tabId, {
+          type: "TRANSLATE_TEXT_IN_PAGE",
+          text: info.selectionText || "",
+        });
+        break;
+      case MENU_IDS.TRANSLATE_INPUT:
+        await sendToTab(tabId, { type: "TRANSLATE_ACTIVE_INPUT" });
+        break;
+      case MENU_IDS.TRANSLATE_PAGE:
+        await sendToTab(tabId, {
+          type: "START_PAGE_TRANSLATION",
+          mode: "bilingual",
+        });
+        break;
+      case MENU_IDS.TRANSLATE_PAGE_REPLACE:
+        await sendToTab(tabId, {
+          type: "START_PAGE_TRANSLATION",
+          mode: "replace",
+        });
+        break;
+      case MENU_IDS.OCR_REGION:
+        await sendToTab(tabId, { type: "START_REGION_OCR", autoTranslate: false });
+        break;
+      case MENU_IDS.OCR_REGION_TRANSLATE:
+        await sendToTab(tabId, { type: "START_REGION_OCR", autoTranslate: true });
+        break;
+      case MENU_IDS.OCR_IMAGE:
+        await sendToTab(tabId, {
+          type: "START_OCR_IMAGE_URL",
+          url: info.srcUrl || "",
+        });
+        break;
+      case MENU_IDS.OPEN_IMAGE_IN_APP:
+        await sendToTab(tabId, {
+          type: "START_OPEN_IMAGE_IN_APP",
+          url: info.srcUrl || "",
+        });
+        break;
+      case MENU_IDS.ASR_AUDIO:
+        await sendToTab(tabId, {
+          type: "START_ASR_AUDIO_URL",
+          url: info.srcUrl || "",
+        });
+        break;
+      case MENU_IDS.EXTRACT_VIDEO:
+        await sendToTab(tabId, {
+          type: "START_EXTRACT_VIDEO_URL",
+          url: info.srcUrl || "",
+        });
+        break;
+      default:
+        break;
+    }
+  } catch {
+    // Ignore errors when tab closes or is a restricted system page.
   }
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
-  if (command === "start-region-ocr") {
-    await sendToTab(tab.id, { type: "START_REGION_OCR" });
-  } else if (command === "translate-selection") {
-    await sendToTab(tab.id, { type: "TRANSLATE_CURRENT_SELECTION" });
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    if (command === "start-region-ocr") {
+      await sendToTab(tab.id, { type: "START_REGION_OCR" });
+    } else if (command === "translate-selection") {
+      await sendToTab(tab.id, { type: "TRANSLATE_CURRENT_SELECTION" });
+    } else if (command === "translate-input") {
+      await sendToTab(tab.id, { type: "TRANSLATE_ACTIVE_INPUT" });
+    }
+  } catch {
+    // Ignore command dispatch errors on protected pages.
   }
 });
 
 async function handleMessage(msg, sender) {
+  await initI18n();
   switch (msg?.type) {
+    case "GET_I18N_MESSAGES":
+      return {
+        ok: true,
+        data: { locale: getCurrentLocale(), messages: getFlatMessages() },
+      };
+
     case "GET_CONFIG":
       return { ok: true, data: await getConfig() };
 
@@ -180,6 +288,16 @@ async function handleMessage(msg, sender) {
         ok: true,
         data: await translateText({
           text: msg.text,
+          targetLanguage: msg.targetLanguage,
+          sourceLanguage: msg.sourceLanguage,
+        }),
+      };
+
+    case "TRANSLATE_BATCH":
+      return {
+        ok: true,
+        data: await translateBatch({
+          texts: msg.texts,
           targetLanguage: msg.targetLanguage,
           sourceLanguage: msg.sourceLanguage,
         }),
@@ -203,6 +321,20 @@ async function handleMessage(msg, sender) {
         }),
       };
 
+    case "OPEN_IMAGE_URL_IN_APP": {
+      const { base64, mimeType } = await fetchUrlAsBase64(msg.url);
+      const extFromMime = mimeType.includes("/") ? mimeType.split("/")[1].replace("jpeg", "jpg") : "png";
+      const fileName = guessFileName(msg.url, `web-image.${extFromMime}`);
+      return {
+        ok: true,
+        data: await openFileInApp({
+          fileBase64: base64,
+          fileName,
+          mimeType,
+        }),
+      };
+    }
+
     case "OCR_IMAGE_URL": {
       const { base64, mimeType } = await fetchUrlAsBase64(msg.url);
       return {
@@ -223,6 +355,8 @@ async function handleMessage(msg, sender) {
           mimeType: msg.mimeType || "audio/webm",
           fileName: msg.fileName || "audio.webm",
           language: msg.language || "auto",
+          exportSrt: Boolean(msg.exportSrt),
+          bilingualTargetLanguage: msg.bilingualTargetLanguage,
         }),
       };
 
@@ -232,7 +366,7 @@ async function handleMessage(msg, sender) {
           ok: false,
           error: {
             code: "POLICY_RESTRICTED",
-            message: "根据浏览器商店政策，不支持直接提取该站点媒体，请使用本地文件。",
+            message: t("errPolicyRestricted"),
           },
         };
       }
@@ -243,6 +377,8 @@ async function handleMessage(msg, sender) {
           audioUrl: msg.url,
           fileName,
           language: msg.language || "auto",
+          exportSrt: Boolean(msg.exportSrt),
+          bilingualTargetLanguage: msg.bilingualTargetLanguage,
         }),
       };
     }
@@ -255,6 +391,8 @@ async function handleMessage(msg, sender) {
           fileName: msg.fileName || "video.mp4",
           outputFormat: msg.outputFormat || "mp3",
           transcribe: Boolean(msg.transcribe),
+          exportSrt: Boolean(msg.exportSrt),
+          bilingualTargetLanguage: msg.bilingualTargetLanguage,
         }),
       };
 
@@ -264,7 +402,7 @@ async function handleMessage(msg, sender) {
           ok: false,
           error: {
             code: "POLICY_RESTRICTED",
-            message: "根据浏览器商店政策，不支持直接提取该站点媒体，请使用本地文件。",
+            message: t("errPolicyRestricted"),
           },
         };
       }
@@ -276,12 +414,14 @@ async function handleMessage(msg, sender) {
           fileName,
           outputFormat: msg.outputFormat || "mp3",
           transcribe: Boolean(msg.transcribe),
+          exportSrt: Boolean(msg.exportSrt),
+          bilingualTargetLanguage: msg.bilingualTargetLanguage,
         }),
       };
     }
 
     default:
-      return { ok: false, error: { code: "UNKNOWN", message: "未知消息类型" } };
+      return { ok: false, error: { code: "UNKNOWN", message: t("errUnknownMessage") } };
   }
 }
 

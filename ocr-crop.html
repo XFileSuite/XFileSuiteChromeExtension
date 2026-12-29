@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="popupCropTitle">Select OCR Region</title>
+  <link rel="stylesheet" href="ocr-crop.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
+      <div class="title-group">
+        <span class="title" data-i18n="popupCropTitle">Select OCR Region</span>
+        <span id="cropFileName" class="filename"></span>
+      </div>
+      <span id="cropSizeBadge" class="size-badge" data-i18n="popupCropFullBadge">Full image</span>
+    </div>
+
+    <div class="toolbar-right">
+      <label class="lang-inline">
+        <span data-i18n="popupOcrLangLabel">Language</span>
+        <select id="ocrLangSelect"></select>
+      </label>
+      <label class="ghost-btn file-btn">
+        <input id="pickImageInput" type="file" accept="image/*" />
+        <span data-i18n="cropBtnChooseNew">Change Image</span>
+      </label>
+      <button id="clearCropBtn" class="ghost-btn" type="button" disabled data-i18n="cropBtnClear">Clear Selection</button>
+      <button id="fullOcrBtn" class="ghost-btn" type="button" data-i18n="popupCropFullBtn">Full Image</button>
+      <button id="confirmOcrBtn" class="primary-btn" type="button" data-i18n="popupCropConfirmBtn">Confirm &amp; OCR</button>
+    </div>
+  </header>
+
+  <div class="tip-bar" data-i18n="popupCropTip">Drag on the image to select an area, or recognize the full image</div>
+
+  <main class="workspace">
+    <section id="cropStage" class="crop-stage">
+      <div id="emptyState" class="empty-state" hidden data-i18n="cropNoImageHint">Drop or choose a local image to select an OCR region.</div>
+      <img id="cropImg" alt="" draggable="false" hidden />
+      <div id="cropBox" class="crop-box" hidden></div>
+    </section>
+
+    <aside id="resultPanel" class="result-panel" hidden>
+      <div class="result-header">
+        <span class="result-title" data-i18n="cropResultTitle">OCR Result</span>
+        <div class="result-actions">
+          <select id="targetLangSelect" class="compact-select" title="Target language" data-i18n-title="popupTargetLangTitle"></select>
+          <button id="translateOcrBtn" class="ghost-btn small" type="button" hidden data-i18n="contentTranslateResult">Translate</button>
+        </div>
+      </div>
+
+      <div class="split-mode-row">
+        <span class="split-mode-label" data-i18n="cropSplitModeLabel">Split mode</span>
+        <div class="split-segmented" role="tablist">
+          <button class="split-seg-btn active" data-split="block" type="button" data-i18n="cropSplitBlock">Block</button>
+          <button class="split-seg-btn" data-split="word" type="button" data-i18n="cropSplitWord">Word</button>
+          <button class="split-seg-btn" data-split="character" type="button" data-i18n="cropSplitChar">Char</button>
+        </div>
+      </div>
+
+      <div id="ocrResultCard" class="explode-card">
+        <div id="explodeToolbar" class="explode-toolbar" hidden>
+          <span class="explode-badge">1</span>
+          <span id="explodeCount" class="explode-count"></span>
+          <div class="explode-toolbar-actions">
+            <button id="selectAllChipsBtn" class="link-mini-btn" type="button" data-i18n="cropSelectAll">All</button>
+            <button id="clearChipsBtn" class="link-mini-btn" type="button" data-i18n="cropClearSel">Clear</button>
+            <button id="copyOcrBtn" class="ghost-btn small" type="button" disabled data-i18n="commonCopy">Copy</button>
+          </div>
+        </div>
+        <div id="ocrResultBox" class="result-box muted" data-i18n="popupOcrResultPlaceholder">OCR result will appear here</div>
+        <div id="ocrChipGrid" class="ocr-chip-grid" hidden></div>
+      </div>
+
+      <div id="ocrTableExportRow" class="table-export-row" hidden>
+        <button id="copyOcrTsvBtn" class="ghost-btn small" type="button" data-i18n="popupBtnCopyTsv">Copy TSV</button>
+        <button id="exportOcrCsvBtn" class="ghost-btn small" type="button" data-i18n="popupBtnExportCsv">Export CSV</button>
+        <button id="exportOcrTsvBtn" class="ghost-btn small" type="button" data-i18n="popupBtnExportTsv">Export TSV</button>
+      </div>
+
+      <div id="translationSection" class="translation-section" hidden>
+        <div class="result-header">
+          <span class="result-title" data-i18n="cropTranslationTitle">Translation</span>
+          <button id="copyTransBtn" class="ghost-btn small" type="button" disabled data-i18n="commonCopy">Copy</button>
+        </div>
+        <div id="transResultBox" class="result-box muted" data-i18n="popupTranslateResultPlaceholder">Translation will appear here</div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="ocr-crop.js"></script>
+</body>
+</html>
