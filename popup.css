@@ -4,7 +4,7 @@
 
 body {
   margin: 0;
-  width: 360px;
+  width: 380px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", sans-serif;
   font-size: 13px;
   color: #0f172a;
@@ -131,8 +131,8 @@ body {
 .tabs {
   display: flex;
   background: #f1f5f9;
-  padding: 4px 12px 0;
-  gap: 4px;
+  padding: 6px 10px 0;
+  gap: 3px;
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -140,9 +140,10 @@ body {
   flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 6px;
+  padding: 8px 4px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   color: #64748b;
   border-bottom: 2px solid transparent;
   cursor: pointer;
@@ -262,6 +263,12 @@ textarea {
   border-color: #dc2626;
   color: #dc2626;
   background: #fef2f2;
+}
+
+.primary-btn:disabled,
+.ghost-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .result-box {

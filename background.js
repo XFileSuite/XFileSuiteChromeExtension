@@ -96,6 +96,15 @@ async function fetchUrlAsBase64(url) {
   };
 }
 
+function isRestrictedMediaUrl(rawUrl) {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com");
+  } catch {
+    return false;
+  }
+}
+
 function guessFileName(url, fallback) {
   try {
     const u = new URL(url);
@@ -218,6 +227,15 @@ async function handleMessage(msg, sender) {
       };
 
     case "ASR_AUDIO_URL": {
+      if (isRestrictedMediaUrl(msg.url)) {
+        return {
+          ok: false,
+          error: {
+            code: "POLICY_RESTRICTED",
+            message: "根据浏览器商店政策，不支持直接提取该站点媒体，请使用本地文件。",
+          },
+        };
+      }
       const fileName = guessFileName(msg.url, "audio.mp3");
       return {
         ok: true,
@@ -241,6 +259,15 @@ async function handleMessage(msg, sender) {
       };
 
     case "EXTRACT_VIDEO_AUDIO_URL": {
+      if (isRestrictedMediaUrl(msg.url)) {
+        return {
+          ok: false,
+          error: {
+            code: "POLICY_RESTRICTED",
+            message: "根据浏览器商店政策，不支持直接提取该站点媒体，请使用本地文件。",
+          },
+        };
+      }
       const fileName = guessFileName(msg.url, "video.mp4");
       return {
         ok: true,

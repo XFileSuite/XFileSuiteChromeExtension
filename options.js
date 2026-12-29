@@ -1,16 +1,24 @@
-import { LANGUAGES, SOURCE_LANGUAGES, checkHealth, getConfig, saveConfig } from "./shared/protocol.js";
+import {
+  LANGUAGES,
+  OCR_LANGUAGES,
+  SOURCE_LANGUAGES,
+  checkHealth,
+  getConfig,
+  saveConfig,
+} from "./shared/protocol.js";
 
 const baseUrlInput = document.getElementById("baseUrlInput");
 const tokenInput = document.getElementById("tokenInput");
 const sourceLangSelect = document.getElementById("sourceLangSelect");
 const targetLangSelect = document.getElementById("targetLangSelect");
+const ocrLangSelect = document.getElementById("ocrLangSelect");
 const selectionModeSelect = document.getElementById("selectionModeSelect");
 const saveBtn = document.getElementById("saveBtn");
 const testBtn = document.getElementById("testBtn");
 const saveHint = document.getElementById("saveHint");
 const healthResult = document.getElementById("healthResult");
 
-function populateLanguages(selectedSource, selectedTarget) {
+function populateLanguages(selectedSource, selectedTarget, selectedOcr) {
   sourceLangSelect.innerHTML = "";
   for (const lang of SOURCE_LANGUAGES) {
     const opt = document.createElement("option");
@@ -27,6 +35,14 @@ function populateLanguages(selectedSource, selectedTarget) {
     if (lang.code === selectedTarget) opt.selected = true;
     targetLangSelect.appendChild(opt);
   }
+  ocrLangSelect.innerHTML = "";
+  for (const lang of OCR_LANGUAGES) {
+    const opt = document.createElement("option");
+    opt.value = lang.code;
+    opt.textContent = lang.label;
+    if (lang.code === selectedOcr) opt.selected = true;
+    ocrLangSelect.appendChild(opt);
+  }
 }
 
 function readForm() {
@@ -35,6 +51,7 @@ function readForm() {
     token: tokenInput.value.trim(),
     sourceLanguage: sourceLangSelect.value,
     targetLanguage: targetLangSelect.value,
+    ocrLanguage: ocrLangSelect.value,
     selectionMode: selectionModeSelect.value,
   };
 }
@@ -72,6 +89,10 @@ testBtn.addEventListener("click", async () => {
   const cfg = await getConfig();
   baseUrlInput.value = cfg.baseUrl;
   tokenInput.value = cfg.token;
-  populateLanguages(cfg.sourceLanguage || "auto", cfg.targetLanguage);
+  populateLanguages(
+    cfg.sourceLanguage || "auto",
+    cfg.targetLanguage,
+    cfg.ocrLanguage || "auto"
+  );
   selectionModeSelect.value = cfg.selectionMode;
 })();

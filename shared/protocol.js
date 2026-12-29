@@ -3,8 +3,15 @@ export const DEFAULT_CONFIG = {
   token: "",
   sourceLanguage: "auto",
   targetLanguage: "zh-Hans",
+  ocrLanguage: "auto",
   selectionMode: "icon", // "icon" | "auto" | "off"
 };
+
+export const OCR_LANGUAGES = [
+  { code: "auto", label: "自动识别" },
+  { code: "cjk", label: "中文 / 日文 / 英文（CJK）" },
+  { code: "latin", label: "拉丁语系（英/法/德/西）" },
+];
 
 export const LANGUAGES = [
   { code: "zh-Hans", label: "简体中文" },
@@ -197,17 +204,18 @@ export async function translateText({ text, targetLanguage, sourceLanguage } = {
   );
 }
 
-export async function ocrImage({ imageBase64, mimeType = "image/png", language = "auto" } = {}) {
+export async function ocrImage({ imageBase64, mimeType = "image/png", language } = {}) {
   const config = await getConfig();
   if (!imageBase64) {
     throw { code: ERROR_CODES.UNKNOWN, message: "未获取到图片数据。" };
   }
+  const lang = language || config.ocrLanguage || "auto";
   const data = await requestJson(
     config,
     "/ext/v1/ocr",
     {
       method: "POST",
-      body: JSON.stringify({ imageBase64, mimeType, language }),
+      body: JSON.stringify({ imageBase64, mimeType, language: lang }),
     },
     60000
   );

@@ -21,6 +21,7 @@
   let config = {
     sourceLanguage: "auto",
     targetLanguage: "zh-Hans",
+    ocrLanguage: "auto",
     selectionMode: "icon",
   };
 
@@ -262,39 +263,79 @@
     return shadow;
   }
 
+  function isContextValid() {
+    try {
+      return Boolean(chrome?.runtime?.id);
+    } catch {
+      return false;
+    }
+  }
+
   function loadConfig() {
-    if (!chrome.storage?.local) return;
-    chrome.storage.local.get(
-      ["sourceLanguage", "targetLanguage", "selectionMode"],
-      (items) => {
-        if (items) config = { ...config, ...items };
-      }
-    );
+    if (!isContextValid() || !chrome.storage?.local) return;
+    try {
+      chrome.storage.local.get(
+        ["sourceLanguage", "targetLanguage", "ocrLanguage", "selectionMode"],
+        (items) => {
+          if (!isContextValid() || chrome.runtime?.lastError) return;
+          if (items) config = { ...config, ...items };
+        }
+      );
+    } catch {
+      // Extension context was invalidated after reload.
+    }
   }
   loadConfig();
 
-  chrome.storage?.onChanged?.addListener((changes, area) => {
-    if (area !== "local") return;
-    for (const key of ["sourceLanguage", "targetLanguage", "selectionMode"]) {
-      if (changes[key]) config[key] = changes[key].newValue;
+  if (isContextValid()) {
+    try {
+      chrome.storage?.onChanged?.addListener((changes, area) => {
+        if (!isContextValid() || area !== "local") return;
+        for (const key of ["sourceLanguage", "targetLanguage", "ocrLanguage", "selectionMode"]) {
+          if (changes[key]) config[key] = changes[key].newValue;
+        }
+      });
+    } catch {
+      // Ignore invalidated context.
     }
-  });
+  }
 
   function sendRuntime(msg) {
-    return new Promise((resolve) => {
-      chrome.runtime.sendMessage(msg, (response) => {
-        if (chrome.runtime.lastError) {
-          resolve({
-            ok: false,
-            error: {
-              code: "UNKNOWN",
-              message: chrome.runtime.lastError.message || "扩展通信失败",
-            },
-          });
-          return;
-        }
-        resolve(response || { ok: false, error: { code: "UNKNOWN", message: "无响应" } });
+    if (!isContextValid()) {
+      return Promise.resolve({
+        ok: false,
+        error: {
+          code: "CONTEXT_INVALIDATED",
+          message: "扩展已更新或重新加载，请刷新当前网页后再试。",
+        },
       });
+    }
+    return new Promise((resolve) => {
+      try {
+        chrome.runtime.sendMessage(msg, (response) => {
+          if (!isContextValid() || chrome.runtime?.lastError) {
+            resolve({
+              ok: false,
+              error: {
+                code: "CONTEXT_INVALIDATED",
+                message:
+                  chrome.runtime?.lastError?.message ||
+                  "扩展已更新或重新加载，请刷新当前网页后再试。",
+              },
+            });
+            return;
+          }
+          resolve(response || { ok: false, error: { code: "UNKNOWN", message: "无响应" } });
+        });
+      } catch {
+        resolve({
+          ok: false,
+          error: {
+            code: "CONTEXT_INVALIDATED",
+            message: "扩展已更新或重新加载，请刷新当前网页后再试。",
+          },
+        });
+      }
     });
   }
 
@@ -765,6 +806,7 @@
         type: "OCR_IMAGE_DATA",
         imageBase64: base64,
         mimeType: "image/png",
+        language: config.ocrLanguage || "auto",
       });
       if (!ocrRes.ok) {
         renderError(shell.body, shell.footer, ocrRes.error, startRegionOcr);
@@ -784,7 +826,11 @@
 
   async function runOcrImageUrl(url) {
     const shell = showLoadingCard("图片 OCR 识别", "正在识别图片文字...");
-    const res = await sendRuntime({ type: "OCR_IMAGE_URL", url });
+    const res = await sendRuntime({
+      type: "OCR_IMAGE_URL",
+      url,
+      language: config.ocrLanguage || "auto",
+    });
     if (!res.ok) {
       renderError(shell.body, shell.footer, res.error, () => runOcrImageUrl(url));
       return;
@@ -896,6 +942,11 @@
         sendResponse({ ok: true });
         break;
       case "PROBE_PAGE_AUDIOS": {
+        const host = (window.location.hostname || "").toLowerCase();
+        if (host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com")) {
+          sendResponse({ ok: true, audios: [] });
+          break;
+        }
         const seen = new Set();
         const audios = [];
         const addAudio = (rawUrl, label, duration = null) => {
@@ -931,6 +982,11 @@
         break;
       }
       case "PROBE_PAGE_VIDEOS": {
+        const host = (window.location.hostname || "").toLowerCase();
+        if (host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com")) {
+          sendResponse({ ok: true, videos: [] });
+          break;
+        }
         const videos = Array.from(document.querySelectorAll("video")).map(
           (v, idx) => ({
             index: idx,

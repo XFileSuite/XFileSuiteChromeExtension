@@ -1,17 +1,31 @@
-import { LANGUAGES, SOURCE_LANGUAGES, getConfig, saveConfig } from "./shared/protocol.js";
+import {
+  LANGUAGES,
+  OCR_LANGUAGES,
+  SOURCE_LANGUAGES,
+  getConfig,
+  saveConfig,
+} from "./shared/protocol.js";
 
 const statusBadge = document.getElementById("statusBadge");
 const openOptionsBtn = document.getElementById("openOptionsBtn");
+
 const selectionModeSelect = document.getElementById("selectionModeSelect");
 const sourceLangSelect = document.getElementById("sourceLangSelect");
 const swapLangBtn = document.getElementById("swapLangBtn");
 const targetLangSelect = document.getElementById("targetLangSelect");
-const regionOcrBtn = document.getElementById("regionOcrBtn");
-
 const translateInput = document.getElementById("translateInput");
 const translateBtn = document.getElementById("translateBtn");
 const copyTranslateBtn = document.getElementById("copyTranslateBtn");
 const translateResult = document.getElementById("translateResult");
+
+const ocrLangSelect = document.getElementById("ocrLangSelect");
+const regionOcrBtn = document.getElementById("regionOcrBtn");
+const ocrFileInput = document.getElementById("ocrFileInput");
+const ocrFileName = document.getElementById("ocrFileName");
+const ocrImageBtn = document.getElementById("ocrImageBtn");
+const copyOcrBtn = document.getElementById("copyOcrBtn");
+const ocrResult = document.getElementById("ocrResult");
+const translateOcrBtn = document.getElementById("translateOcrBtn");
 
 const audioFileInput = document.getElementById("audioFileInput");
 const audioFileName = document.getElementById("audioFileName");
@@ -30,16 +44,20 @@ const refreshVideosBtn = document.getElementById("refreshVideosBtn");
 const videoFormatSelect = document.getElementById("videoFormatSelect");
 const videoTranscribeCheck = document.getElementById("videoTranscribeCheck");
 const extractVideoBtn = document.getElementById("extractVideoBtn");
-const downloadAudioLink = document.getElementById("downloadAudioLink");
+const downloadAudioBtn = document.getElementById("downloadAudioBtn");
 const videoResult = document.getElementById("videoResult");
 
+let selectedOcrFile = null;
 let selectedAudioFile = null;
 let selectedVideoFile = null;
 let mediaRecorder = null;
 let recordedChunks = [];
-let lastAudioText = "";
 let lastTranslatedText = "";
+let lastOcrText = "";
+let lastAudioText = "";
 let lastDetectedSourceLanguage = "";
+let lastDownloadUrl = "";
+let lastDownloadName = "audio.mp3";
 
 function sendRuntime(msg) {
   return new Promise((resolve) => {
@@ -76,7 +94,13 @@ function setResult(el, text, kind = "normal") {
   if (kind === "error") el.classList.add("error");
 }
 
-function populateLanguages(selectedSource, selectedTarget) {
+function resetDownloadState() {
+  lastDownloadUrl = "";
+  lastDownloadName = "audio.mp3";
+  downloadAudioBtn.disabled = true;
+}
+
+function populateLanguages(selectedSource, selectedTarget, selectedOcr) {
   sourceLangSelect.innerHTML = "";
   for (const lang of SOURCE_LANGUAGES) {
     const opt = document.createElement("option");
@@ -92,6 +116,14 @@ function populateLanguages(selectedSource, selectedTarget) {
     opt.textContent = lang.label;
     if (lang.code === selectedTarget) opt.selected = true;
     targetLangSelect.appendChild(opt);
+  }
+  ocrLangSelect.innerHTML = "";
+  for (const lang of OCR_LANGUAGES) {
+    const opt = document.createElement("option");
+    opt.value = lang.code;
+    opt.textContent = lang.label;
+    if (lang.code === selectedOcr) opt.selected = true;
+    ocrLangSelect.appendChild(opt);
   }
 }
 
@@ -163,10 +195,12 @@ async function doTranslate() {
   const text = translateInput.value.trim();
   if (!text) {
     lastTranslatedText = "";
+    copyTranslateBtn.disabled = true;
     setResult(translateResult, "请先输入要翻译的文字。", "error");
     return;
   }
   lastTranslatedText = "";
+  copyTranslateBtn.disabled = true;
   setResult(translateResult, "正在翻译...", "muted");
   const sourceLanguage = sourceLangSelect.value;
   const res = await sendRuntime({
@@ -181,17 +215,56 @@ async function doTranslate() {
   }
   lastDetectedSourceLanguage = res.data?.detectedSourceLanguage || "";
   lastTranslatedText = res.data?.translatedText || "";
+  copyTranslateBtn.disabled = !lastTranslatedText;
   setResult(translateResult, lastTranslatedText, "normal");
+}
+
+async function doOcrImage() {
+  if (!selectedOcrFile) {
+    lastOcrText = "";
+    copyOcrBtn.disabled = true;
+    translateOcrBtn.hidden = true;
+    setResult(ocrResult, "请先选择或拖拽一张图片，或点击上方框选网页截图。", "error");
+    return;
+  }
+  lastOcrText = "";
+  copyOcrBtn.disabled = true;
+  translateOcrBtn.hidden = true;
+  setResult(ocrResult, "正在识别图片文字...", "muted");
+  try {
+    const base64 = await fileToBase64(selectedOcrFile);
+    const res = await sendRuntime({
+      type: "OCR_IMAGE_DATA",
+      imageBase64: base64,
+      mimeType: selectedOcrFile.type || "image/png",
+      language: ocrLangSelect.value || "auto",
+    });
+    if (!res.ok) {
+      setResult(ocrResult, res.error?.message || "OCR 识别失败", "error");
+      return;
+    }
+    lastOcrText = res.data?.text || "";
+    copyOcrBtn.disabled = !lastOcrText;
+    translateOcrBtn.hidden = !lastOcrText;
+    setResult(ocrResult, lastOcrText || "未识别到文本内容。", "normal");
+  } catch (err) {
+    setResult(ocrResult, err.message || "读取图片失败", "error");
+  }
 }
 
 async function doTranscribeAudio() {
   const pageAudioUrl = pageAudioSelect.value;
   if (!selectedAudioFile && !pageAudioUrl) {
+    lastAudioText = "";
+    copyAudioBtn.disabled = true;
+    translateAudioBtn.hidden = true;
     setResult(audioResult, "请先选择音频文件、网页音频或录制一段语音。", "error");
     return;
   }
-  setResult(audioResult, "正在提交音频并识别...", "muted");
+  lastAudioText = "";
+  copyAudioBtn.disabled = true;
   translateAudioBtn.hidden = true;
+  setResult(audioResult, "正在提交音频并识别...", "muted");
   try {
     let res;
     if (selectedAudioFile) {
@@ -213,8 +286,9 @@ async function doTranscribeAudio() {
       return;
     }
     lastAudioText = res.data?.text || "";
-    setResult(audioResult, lastAudioText || "未识别到文本内容。", "normal");
+    copyAudioBtn.disabled = !lastAudioText;
     translateAudioBtn.hidden = !lastAudioText;
+    setResult(audioResult, lastAudioText || "未识别到文本内容。", "normal");
   } catch (err) {
     setResult(audioResult, err.message || "读取音频失败", "error");
   }
@@ -278,10 +352,11 @@ async function toggleRecording() {
 async function doExtractVideo() {
   const pageUrl = pageVideoSelect.value;
   if (!selectedVideoFile && !pageUrl) {
+    resetDownloadState();
     setResult(videoResult, "请先选择本地视频文件或网页视频。", "error");
     return;
   }
-  downloadAudioLink.hidden = true;
+  resetDownloadState();
   setResult(videoResult, "正在提交视频并提取音轨...", "muted");
   const outputFormat = videoFormatSelect.value;
   const transcribe = videoTranscribeCheck.checked;
@@ -321,9 +396,51 @@ async function doExtractVideo() {
   setResult(videoResult, lines.join("\n"), "normal");
 
   if (d.downloadUrl) {
-    downloadAudioLink.href = d.downloadUrl;
-    downloadAudioLink.download = d.fileName || `audio.${outputFormat}`;
-    downloadAudioLink.hidden = false;
+    lastDownloadUrl = d.downloadUrl;
+    lastDownloadName = d.fileName || `audio.${outputFormat}`;
+    downloadAudioBtn.disabled = false;
+  }
+}
+
+function bindDropZone(inputEl, onFile) {
+  const zone = inputEl.closest(".file-picker");
+  if (!zone) return;
+  zone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    zone.classList.add("dragover");
+  });
+  zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+  zone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    zone.classList.remove("dragover");
+    const file = e.dataTransfer?.files?.[0] || null;
+    if (file) onFile(file);
+  });
+}
+
+function setOcrFile(file) {
+  selectedOcrFile = file;
+  ocrFileName.textContent = file ? file.name : "或选择 / 拖拽本地图片识别";
+}
+
+function setAudioFile(file) {
+  selectedAudioFile = file;
+  if (selectedAudioFile) {
+    audioFileName.textContent = selectedAudioFile.name;
+    pageAudioSelect.value = "";
+  } else {
+    audioFileName.textContent = "选择或拖拽音频文件";
+  }
+}
+
+function setVideoFile(file) {
+  selectedVideoFile = file;
+  resetDownloadState();
+  if (selectedVideoFile) {
+    videoFileName.textContent = selectedVideoFile.name;
+    pageVideoSelect.value = "";
+  } else {
+    videoFileName.textContent = "选择或拖拽本地视频文件";
   }
 }
 
@@ -346,6 +463,10 @@ targetLangSelect.addEventListener("change", () =>
   saveConfig({ targetLanguage: targetLangSelect.value })
 );
 
+ocrLangSelect.addEventListener("change", () =>
+  saveConfig({ ocrLanguage: ocrLangSelect.value })
+);
+
 swapLangBtn.addEventListener("click", () => {
   const curSource = sourceLangSelect.value;
   const curTarget = targetLangSelect.value;
@@ -354,6 +475,14 @@ swapLangBtn.addEventListener("click", () => {
   sourceLangSelect.value = curTarget;
   targetLangSelect.value = nextTarget;
   saveConfig({ sourceLanguage: curTarget, targetLanguage: nextTarget });
+});
+
+translateBtn.addEventListener("click", doTranslate);
+copyTranslateBtn.addEventListener("click", async () => {
+  if (!lastTranslatedText) return;
+  await navigator.clipboard.writeText(lastTranslatedText);
+  copyTranslateBtn.textContent = "已复制";
+  setTimeout(() => (copyTranslateBtn.textContent = "复制译文"), 1200);
 });
 
 regionOcrBtn.addEventListener("click", async () => {
@@ -371,58 +500,29 @@ regionOcrBtn.addEventListener("click", async () => {
     }
     window.close();
   } catch {
-    switchTab("translate");
     setResult(
-      translateResult,
+      ocrResult,
       "当前页面为浏览器系统页或受保护页面，无法截图识别，请在普通网页中使用。",
       "error"
     );
   }
 });
 
-translateBtn.addEventListener("click", doTranslate);
-copyTranslateBtn.addEventListener("click", async () => {
-  if (!lastTranslatedText) return;
-  await navigator.clipboard.writeText(lastTranslatedText);
-  copyTranslateBtn.textContent = "已复制";
-  setTimeout(() => (copyTranslateBtn.textContent = "复制译文"), 1200);
+ocrFileInput.addEventListener("change", () => setOcrFile(ocrFileInput.files?.[0] || null));
+bindDropZone(ocrFileInput, setOcrFile);
+ocrImageBtn.addEventListener("click", doOcrImage);
+copyOcrBtn.addEventListener("click", async () => {
+  if (!lastOcrText) return;
+  await navigator.clipboard.writeText(lastOcrText);
+  copyOcrBtn.textContent = "已复制";
+  setTimeout(() => (copyOcrBtn.textContent = "复制"), 1200);
 });
-
-function bindDropZone(inputEl, onFile) {
-  const zone = inputEl.closest(".file-picker");
-  if (!zone) return;
-  zone.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    zone.classList.add("dragover");
-  });
-  zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
-  zone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    zone.classList.remove("dragover");
-    const file = e.dataTransfer?.files?.[0] || null;
-    if (file) onFile(file);
-  });
-}
-
-function setAudioFile(file) {
-  selectedAudioFile = file;
-  if (selectedAudioFile) {
-    audioFileName.textContent = selectedAudioFile.name;
-    pageAudioSelect.value = "";
-  } else {
-    audioFileName.textContent = "选择或拖拽音频文件";
-  }
-}
-
-function setVideoFile(file) {
-  selectedVideoFile = file;
-  if (selectedVideoFile) {
-    videoFileName.textContent = selectedVideoFile.name;
-    pageVideoSelect.value = "";
-  } else {
-    videoFileName.textContent = "选择或拖拽本地视频文件";
-  }
-}
+translateOcrBtn.addEventListener("click", () => {
+  if (!lastOcrText) return;
+  translateInput.value = lastOcrText;
+  switchTab("translate");
+  doTranslate();
+});
 
 audioFileInput.addEventListener("change", () => setAudioFile(audioFileInput.files?.[0] || null));
 bindDropZone(audioFileInput, setAudioFile);
@@ -452,6 +552,7 @@ translateAudioBtn.addEventListener("click", () => {
 videoFileInput.addEventListener("change", () => setVideoFile(videoFileInput.files?.[0] || null));
 bindDropZone(videoFileInput, setVideoFile);
 pageVideoSelect.addEventListener("change", () => {
+  resetDownloadState();
   if (pageVideoSelect.value) {
     selectedVideoFile = null;
     videoFileInput.value = "";
@@ -460,10 +561,21 @@ pageVideoSelect.addEventListener("change", () => {
 });
 refreshVideosBtn.addEventListener("click", probePageVideos);
 extractVideoBtn.addEventListener("click", doExtractVideo);
+downloadAudioBtn.addEventListener("click", () => {
+  if (!lastDownloadUrl) return;
+  const a = document.createElement("a");
+  a.href = lastDownloadUrl;
+  a.download = lastDownloadName || "audio.mp3";
+  a.click();
+});
 
 (async () => {
   const cfg = await getConfig();
   selectionModeSelect.value = cfg.selectionMode;
-  populateLanguages(cfg.sourceLanguage || "auto", cfg.targetLanguage);
+  populateLanguages(
+    cfg.sourceLanguage || "auto",
+    cfg.targetLanguage,
+    cfg.ocrLanguage || "auto"
+  );
   await Promise.all([refreshHealth(), probePageAudios(), probePageVideos()]);
 })();

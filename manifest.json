@@ -2,14 +2,13 @@
   "manifest_version": 3,
   "name": "XFileSuite Helper",
   "description": "配合 XFileSuite 多格式文件工作台本地服务，提供网页划词翻译、区域截图 OCR、音频识别与视频提取音频能力。",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "homepage_url": "https://xfilesuite.com",
   "permissions": [
     "storage",
     "activeTab",
     "contextMenus",
-    "scripting",
-    "clipboardWrite"
+    "scripting"
   ],
   "host_permissions": [
     "http://127.0.0.1/*",
