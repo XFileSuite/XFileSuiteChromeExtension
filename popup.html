@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XFileSuite Helper</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
+      <span class="brand-name">XFileSuite</span>
+      <span id="statusBadge" class="status-badge">检测中...</span>
+    </div>
+    <button id="openOptionsBtn" class="icon-btn" type="button" title="设置">⚙</button>
+  </header>
+
+  <section class="quick-bar">
+    <div class="quick-row">
+      <label class="field-inline">
+        <span>划词</span>
+        <select id="selectionModeSelect">
+          <option value="icon">显示图标</option>
+          <option value="auto">自动翻译</option>
+          <option value="off">关闭</option>
+        </select>
+      </label>
+    </div>
+    <div class="lang-row">
+      <select id="sourceLangSelect" title="源语言"></select>
+      <button id="swapLangBtn" class="ghost-btn small" type="button" title="互换源语言与目标语言">⇄</button>
+      <select id="targetLangSelect" title="目标语言"></select>
+    </div>
+    <button id="regionOcrBtn" class="primary-btn full" type="button">
+      框选截图 OCR 识别（Alt+Shift+O）
+    </button>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="translate" type="button">翻译</button>
+    <button class="tab" data-tab="audio" type="button">音频识别</button>
+    <button class="tab" data-tab="video" type="button">视频提取音频</button>
+  </nav>
+
+  <main class="tab-panels">
+    <section id="panel-translate" class="panel active">
+      <textarea id="translateInput" placeholder="输入或粘贴要翻译的文字..."></textarea>
+      <div class="actions">
+        <button id="translateBtn" class="primary-btn" type="button">翻译</button>
+        <button id="copyTranslateBtn" class="ghost-btn" type="button">复制译文</button>
+      </div>
+      <div id="translateResult" class="result-box muted">译文将显示在这里</div>
+    </section>
+
+    <section id="panel-audio" class="panel">
+      <div class="file-row">
+        <label class="file-picker">
+          <input id="audioFileInput" type="file" accept="audio/*" />
+          <span id="audioFileName">选择或拖拽音频文件</span>
+        </label>
+      </div>
+      <div class="page-video-row">
+        <select id="pageAudioSelect">
+          <option value="">或选择当前网页探测到的音频</option>
+        </select>
+        <button id="refreshAudiosBtn" class="ghost-btn small" type="button">刷新</button>
+      </div>
+      <div class="actions">
+        <button id="recordAudioBtn" class="ghost-btn" type="button">开始录音</button>
+        <button id="transcribeBtn" class="primary-btn" type="button">开始识别</button>
+        <button id="copyAudioBtn" class="ghost-btn" type="button">复制</button>
+      </div>
+      <div id="audioResult" class="result-box muted">识别结果将显示在这里</div>
+      <div class="sub-actions">
+        <button id="translateAudioBtn" class="link-btn" type="button" hidden>一键翻译识别结果 →</button>
+      </div>
+    </section>
+
+    <section id="panel-video" class="panel">
+      <div class="file-row">
+        <label class="file-picker">
+          <input id="videoFileInput" type="file" accept="video/*" />
+          <span id="videoFileName">选择本地视频文件</span>
+        </label>
+      </div>
+      <div class="page-video-row">
+        <select id="pageVideoSelect">
+          <option value="">或选择当前网页探测到的视频</option>
+        </select>
+        <button id="refreshVideosBtn" class="ghost-btn small" type="button">刷新</button>
+      </div>
+      <div class="quick-row">
+        <label class="field-inline">
+          <span>格式</span>
+          <select id="videoFormatSelect">
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
+            <option value="m4a">M4A</option>
+          </select>
+        </label>
+        <label class="check-inline">
+          <input id="videoTranscribeCheck" type="checkbox" checked />
+          <span>提取后自动语音识别</span>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="extractVideoBtn" class="primary-btn" type="button">提取音频</button>
+        <a id="downloadAudioLink" class="ghost-btn" hidden>下载音频</a>
+      </div>
+      <div id="videoResult" class="result-box muted">提取状态与转写文本将显示在这里</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="footer-brand">XFileSuite · 多格式文件工作台</span>
+    <span class="footer-links">
+      <a href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer">访问官网</a>
+      <a href="https://xfilesuite.com/privacy.html" target="_blank" rel="noopener noreferrer">隐私政策</a>
+    </span>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

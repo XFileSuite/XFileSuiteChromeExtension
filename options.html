@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XFileSuite Helper 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
+      <div class="header-text">
+        <h1>XFileSuite Helper 设置</h1>
+        <p class="subtitle">连接本机 XFileSuite 桌面端，安全启用离线翻译、OCR、语音识别与视频提取音频</p>
+      </div>
+    </header>
+
+    <section class="notice-banner" role="note">
+      <div class="notice-icon" aria-hidden="true">ℹ</div>
+      <div class="notice-body">
+        <strong>使用前提：本扩展必须配合 XFileSuite macOS 桌面端 App 才能工作</strong>
+        <p>所有翻译、OCR 识别、语音转写与视频音轨提取均由本机运行的 XFileSuite 离线完成（需 VIP 权限），不会将你的网页文字或媒体上传到第三方云端。</p>
+        <div class="notice-actions">
+          <a class="notice-link primary" href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer">前往官网下载 XFileSuite</a>
+          <a class="notice-link" href="#setup-guide">查看配对帮助 ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">连接与偏好设置</h2>
+
+      <div class="field">
+        <label for="baseUrlInput">本地服务地址</label>
+        <input id="baseUrlInput" type="url" placeholder="http://127.0.0.1:47890" />
+        <small class="field-hint">默认 <code>http://127.0.0.1:47890</code>，若在 App 中修改了端口请同步更新。</small>
+      </div>
+
+      <div class="field">
+        <label for="tokenInput">配对 Token</label>
+        <input id="tokenInput" type="password" placeholder="从 XFileSuite「设置 → 浏览器扩展」中复制" />
+        <small class="field-hint">仅保存在本机浏览器中，用于防止其他网页未经授权调用本地服务。</small>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="sourceLangSelect">默认源语言</label>
+          <select id="sourceLangSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="targetLangSelect">默认目标语言</label>
+          <select id="targetLangSelect"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="selectionModeSelect">划词翻译模式</label>
+        <select id="selectionModeSelect">
+          <option value="icon">划选后显示小图标（推荐）</option>
+          <option value="auto">划选后自动弹出翻译</option>
+          <option value="off">关闭自动划词提示</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button id="saveBtn" class="primary-btn" type="button">保存设置</button>
+        <button id="testBtn" class="ghost-btn" type="button">测试连接</button>
+        <span id="saveHint" class="hint"></span>
+      </div>
+
+      <div id="healthResult" class="health-box muted">点击“测试连接”以检测本地服务、VIP 权限与可用能力。</div>
+    </section>
+
+    <section id="setup-guide" class="card guide-card">
+      <h2 class="section-title">使用帮助与配对步骤</h2>
+      <p class="section-desc">首次使用请按以下 4 步完成桌面端 App 与浏览器扩展的配对：</p>
+      <ol class="step-list">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>安装并启动 XFileSuite macOS 桌面端</strong>
+            <p>若尚未安装，请前往 <a href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer">xfilesuite.com</a> 下载，并保持 App 在后台运行。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>开启本地浏览器扩展服务</strong>
+            <p>打开 XFileSuite → <strong>设置 → 浏览器扩展</strong>，开启「启用浏览器扩展服务」，确认顶部状态显示为“运行中”。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>填入服务地址与配对 Token</strong>
+            <p>在 App 中分别复制「服务地址」与「配对 Token」，粘贴到上方输入框后点击「保存设置」。</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <strong>测试连接并开始使用</strong>
+            <p>点击上方「测试连接」，看到“连接成功”及 VIP 状态后即可在网页中正常使用。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card guide-card">
+      <h2 class="section-title">功能与快捷键速查</h2>
+      <div class="shortcut-list">
+        <div class="shortcut-item">
+          <div>
+            <strong>划词翻译</strong>
+            <p>在任意网页拖选文字点击「译」图标，或使用右键菜单 / 快捷键翻译当前选区。</p>
+          </div>
+          <div class="shortcut-keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></div>
+        </div>
+        <div class="shortcut-item">
+          <div>
+            <strong>区域截图 OCR</strong>
+            <p>全屏拖拽框选任意网页区域识别文字，支持一键复制或直接翻译识别结果。</p>
+          </div>
+          <div class="shortcut-keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></div>
+        </div>
+        <div class="shortcut-item">
+          <div>
+            <strong>右键图片 / 音频 / 视频</strong>
+            <p>在网页媒体上右键即可快速发起 OCR 识别、语音转写或提取音轨。</p>
+          </div>
+          <span class="tag">右键菜单</span>
+        </div>
+        <div class="shortcut-item">
+          <div>
+            <strong>网页音视频探测与录音</strong>
+            <p>点击工具栏插件图标，可在弹窗中直接选择当前网页探测到的音视频，或使用麦克风录音转写。</p>
+          </div>
+          <span class="tag">插件弹窗</span>
+        </div>
+      </div>
+      <p class="footnote">如需自定义快捷键，请在 Chrome 地址栏打开 <code>chrome://extensions/shortcuts</code> 进行修改。</p>
+    </section>
+
+    <section class="card guide-card">
+      <h2 class="section-title">常见问题（FAQ）</h2>
+      <div class="faq-list">
+        <details>
+          <summary>提示“无法连接到 XFileSuite 本地服务”怎么办？</summary>
+          <p>请确认：① XFileSuite 桌面端正在运行且未退出；② 已在 App「设置 → 浏览器扩展」中开启服务；③ 本页填写的端口与 App 一致（默认 47890）；④ 若在 App 中设置了「允许的扩展 ID」，请确认与当前插件 ID 一致。</p>
+        </details>
+        <details>
+          <summary>为什么提示需要 VIP 或离线模型未下载？</summary>
+          <p>浏览器扩展共享 XFileSuite 的 VIP 权益与本地 AI 模型。请在 App 内开通 VIP，或前往 App「设置 → 模型管理」下载 PP-OCRv5（图片识别）与语音识别模型；文字翻译在 macOS 15+ 直接使用系统离线翻译框架。</p>
+        </details>
+        <details>
+          <summary>为什么在 chrome:// 或 Chrome 应用商店页面无法划词或截图？</summary>
+          <p>出于浏览器安全限制，Chrome 禁止任何扩展向内置系统页、新标签页或扩展商店注入脚本。请在普通 <code>http://</code> 或 <code>https://</code> 网页上使用，并在更新插件后刷新一次页面。</p>
+        </details>
+        <details>
+          <summary>我的网页数据安全吗？会上传到云端吗？</summary>
+          <p>不会。本扩展仅向本机回环地址 <code>127.0.0.1</code> 通信，并通过你配置的配对 Token 进行鉴权，所有文本、图片与音视频均由本地 XFileSuite 离线处理。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="card about-card">
+      <div class="about-header">
+        <img src="icons/icon48.png" alt="XFileSuite" class="about-logo" />
+        <div>
+          <h2>关于 XFileSuite</h2>
+          <p class="about-desc">多格式文件工作台（图片、PDF、文档、音视频与字幕），通过本地离线能力安全处理翻译、OCR 与语音识别，保护你的数据隐私。</p>
+        </div>
+      </div>
+      <div class="about-links">
+        <a class="primary-link" href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer">访问官网 / 下载 XFileSuite</a>
+        <a class="ghost-link" href="https://xfilesuite.com/terms.html" target="_blank" rel="noopener noreferrer">服务条款</a>
+        <a class="ghost-link" href="https://xfilesuite.com/privacy.html" target="_blank" rel="noopener noreferrer">隐私政策</a>
+        <a class="ghost-link" href="mailto:support@xfilesuite.com">支持邮箱</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
