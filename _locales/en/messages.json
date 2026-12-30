@@ -6,7 +6,7 @@
     "message": "XFileSuite - Offline Translate & OCR"
   },
   "extDescription": {
-    "message": "Connects to the local XFileSuite desktop service for webpage selection translation, region screenshot OCR, speech transcription, and video audio extraction."
+    "message": "Offline webpage translation, screenshot OCR, speech-to-text, and video audio extraction with XFileSuite."
   },
   "cmdRegionOcr": {
     "message": "Capture region for OCR"

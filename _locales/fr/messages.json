@@ -6,7 +6,7 @@
     "message": "XFileSuite - Traduction & OCR hors ligne"
   },
   "extDescription": {
-    "message": "Se connecte au service local XFileSuite pour la traduction de sélection, l’OCR de capture, la transcription audio et l’extraction audio de vidéos."
+    "message": "Traduction web hors ligne, OCR de capture, transcription vocale et extraction audio vidéo avec XFileSuite."
   },
   "cmdRegionOcr": {
     "message": "Capturer une zone pour l’OCR"

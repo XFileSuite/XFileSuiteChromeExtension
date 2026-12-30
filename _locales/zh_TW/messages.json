@@ -6,7 +6,7 @@
     "message": "XFileSuite - 本機離線翻譯與截圖 OCR"
   },
   "extDescription": {
-    "message": "搭配 XFileSuite 多格式檔案工作台本機服務，提供網頁選取翻譯翻譯、區域截圖 OCR、音訊辨識與影片擷取音訊功能。"
+    "message": "搭配 XFileSuite 多格式檔案工作台本機服務，提供網頁選取翻譯、區域截圖 OCR、音訊辨識與影片擷取音訊功能。"
   },
   "cmdRegionOcr": {
     "message": "區域截圖 OCR 辨識"

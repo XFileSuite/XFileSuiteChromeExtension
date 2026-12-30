@@ -6,7 +6,7 @@
     "message": "XFileSuite - Offline-Übersetzung & OCR"
   },
   "extDescription": {
-    "message": "Verbindet sich mit dem lokalen XFileSuite-Desktop-Dienst für Textübersetzung, Bereichs-Screenshot-OCR, Spracherkennung und Audioextraktion aus Videos."
+    "message": "Offline-Webübersetzung, Screenshot-OCR, Spracherkennung und Video-Audioextraktion mit XFileSuite."
   },
   "cmdRegionOcr": {
     "message": "Bereich per Screenshot per OCR erkennen"
