@@ -189,7 +189,7 @@
     "message": "Paramètres XFileSuite"
   },
   "optionsSubtitle": {
-    "message": "Connectez-vous à l’application locale XFileSuite pour la traduction, l’OCR, la transcription et l’extraction audio hors ligne"
+    "message": "Nécessite l'application de bureau XFileSuite macOS (VIP). Traduction, OCR, transcription et extraction audio fonctionnent hors ligne en local."
   },
   "optionsNoticeTitle": {
     "message": "Prérequis : cette extension nécessite l’application macOS XFileSuite"
@@ -237,13 +237,13 @@
     "message": "Mode de traduction de sélection"
   },
   "optionsSelectionIcon": {
-    "message": "Afficher une icône après sélection (recommandé)"
+    "message": "Afficher une icône flottante, cliquer pour traduire"
   },
   "optionsSelectionAuto": {
-    "message": "Traduire automatiquement après sélection"
+    "message": "Ouvrir automatiquement la fenêtre de traduction"
   },
   "optionsSelectionOff": {
-    "message": "Désactiver l’invite automatique"
+    "message": "Désactivé (menu contextuel et raccourci uniquement)"
   },
   "optionsOcrLangLabel": {
     "message": "Langue OCR par défaut"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "{0} sélectionné(s)"
+  },
+  "popupInlineSelection": {
+    "message": "Traduction intégrée (survol pour l'original)"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "Traduction de sélection intégrée"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "Remplace le texte sélectionné directement dans la page avec un soulignement en pointillés (survol pour l'original). Décochez pour le mode fenêtre."
+  },
+  "contentInlineOrigLabel": {
+    "message": "Original"
+  },
+  "contentInlineRestore": {
+    "message": "Rétablir"
+  },
+  "popupSelectionTransTitle": {
+    "message": "Traduction de sélection"
+  },
+  "popupTextTransTitle": {
+    "message": "Traduction de texte"
+  },
+  "popupSelOptInline": {
+    "message": "Sur place · survol pour l'original"
+  },
+  "popupSelOptIcon": {
+    "message": "Icône · cliquer pour traduire"
+  },
+  "popupSelOptAuto": {
+    "message": "Fenêtre auto · traduction directe"
+  },
+  "popupSelOptOff": {
+    "message": "Désactivé · raccourci uniquement"
+  },
+  "optionsSelectionInline": {
+    "message": "Remplacer sur place, survol pour l'original (recommandé)"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "Démarrer la traduction"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "Arrêter la traduction"
   }
 }

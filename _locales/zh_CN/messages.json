@@ -189,7 +189,7 @@
     "message": "XFileSuite 设置"
   },
   "optionsSubtitle": {
-    "message": "连接本机 XFileSuite 桌面端，安全启用离线翻译、OCR、语音识别与视频提取音频"
+    "message": "需配合本机 XFileSuite macOS 桌面端运行（VIP），所有翻译、OCR 与音视频处理均离线完成。"
   },
   "optionsNoticeTitle": {
     "message": "使用前提：本扩展必须配合 XFileSuite macOS 桌面端 App 才能工作"
@@ -237,13 +237,13 @@
     "message": "划词翻译模式"
   },
   "optionsSelectionIcon": {
-    "message": "划选后显示小图标（推荐）"
+    "message": "划词后显示悬浮图标，点击弹窗翻译"
   },
   "optionsSelectionAuto": {
-    "message": "划选后自动弹出翻译"
+    "message": "划词后自动弹出翻译卡片"
   },
   "optionsSelectionOff": {
-    "message": "关闭自动划词提示"
+    "message": "关闭划词（仅保留右键菜单与快捷键）"
   },
   "optionsOcrLangLabel": {
     "message": "默认 OCR 识别语言"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "已选 {0} 项"
+  },
+  "popupInlineSelection": {
+    "message": "嵌入式翻译（悬停查看原文）"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "嵌入式划词翻译"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "划词后直接在网页中替换为译文并加底部虚线，悬停可看原文；取消勾选则恢复弹框模式。"
+  },
+  "contentInlineOrigLabel": {
+    "message": "原文"
+  },
+  "contentInlineRestore": {
+    "message": "还原"
+  },
+  "popupSelectionTransTitle": {
+    "message": "划词翻译"
+  },
+  "popupTextTransTitle": {
+    "message": "文本翻译"
+  },
+  "popupSelOptInline": {
+    "message": "原地替换 · 悬停看原文"
+  },
+  "popupSelOptIcon": {
+    "message": "悬浮图标 · 点击弹窗"
+  },
+  "popupSelOptAuto": {
+    "message": "自动弹窗 · 划词即译"
+  },
+  "popupSelOptOff": {
+    "message": "关闭划词 · 仅快捷键"
+  },
+  "optionsSelectionInline": {
+    "message": "划词后原地替换为译文，悬停查看原文（推荐）"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "启动翻译"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "停止翻译"
   }
 }

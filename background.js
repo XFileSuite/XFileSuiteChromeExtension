@@ -426,6 +426,7 @@ async function handleMessage(msg, sender) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (sender?.id && sender.id !== chrome.runtime.id) return false;
   handleMessage(msg, sender)
     .then((res) => sendResponse(res))
     .catch((err) => sendResponse({ ok: false, error: normalizeError(err) }));

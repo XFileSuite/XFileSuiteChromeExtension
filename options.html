@@ -11,22 +11,13 @@
     <header class="header">
       <img src="icons/icon48.png" alt="XFileSuite" class="logo" />
       <div class="header-text">
-        <h1 data-i18n="optionsPageTitle">XFileSuite Settings</h1>
-        <p class="subtitle" data-i18n="optionsSubtitle">Connect to your local XFileSuite desktop app for offline translation, OCR, speech transcription, and video audio extraction</p>
+        <div class="title-row">
+          <h1 data-i18n="optionsPageTitle">XFileSuite Settings</h1>
+          <span id="headerStatusBadge" class="status-badge" data-i18n="popupStatusChecking">Checking...</span>
+        </div>
+        <p class="subtitle" data-i18n="optionsSubtitle">Requires the XFileSuite macOS desktop app (VIP). Translation, OCR, speech recognition, and audio extraction all run offline locally.</p>
       </div>
     </header>
-
-    <section class="notice-banner" role="note">
-      <div class="notice-icon" aria-hidden="true">ℹ</div>
-      <div class="notice-body">
-        <strong data-i18n="optionsNoticeTitle">Prerequisite: This extension requires the XFileSuite macOS desktop app</strong>
-        <p data-i18n="optionsNoticeDesc">All translation, OCR, speech transcription, and audio extraction run offline inside XFileSuite on your Mac (VIP required). Webpage text and media are never uploaded to third-party clouds.</p>
-        <div class="notice-actions">
-          <a class="notice-link primary" href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer" data-i18n="optionsDownloadApp">Download XFileSuite</a>
-          <a class="notice-link" href="#setup-guide" data-i18n="optionsViewHelp">Setup guide ↓</a>
-        </div>
-      </div>
-    </section>
 
     <div class="layout-grid">
       <div class="col-main">
@@ -67,9 +58,10 @@
             <div class="field">
               <label for="selectionModeSelect" data-i18n="optionsSelectionModeLabel">Selection Translation Mode</label>
               <select id="selectionModeSelect">
-                <option value="icon" data-i18n="optionsSelectionIcon">Show floating icon after selecting (recommended)</option>
-                <option value="auto" data-i18n="optionsSelectionAuto">Auto popup translation after selecting</option>
-                <option value="off" data-i18n="optionsSelectionOff">Disable automatic selection prompt</option>
+                <option value="inline" data-i18n="popupSelOptInline">Inline replace · hover for original</option>
+                <option value="icon" data-i18n="popupSelOptIcon">Floating icon · click to popup</option>
+                <option value="auto" data-i18n="popupSelOptAuto">Auto popup · translate on select</option>
+                <option value="off" data-i18n="popupSelOptOff">Off · shortcut &amp; menu only</option>
               </select>
             </div>
 

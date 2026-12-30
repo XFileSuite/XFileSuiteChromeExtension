@@ -189,7 +189,7 @@
     "message": "XFileSuite 設定"
   },
   "optionsSubtitle": {
-    "message": "連線本機 XFileSuite 桌面版，安全啟用離線翻譯、OCR、語音辨識與影片擷取音訊"
+    "message": "需搭配本機 XFileSuite macOS 桌面端執行（VIP），所有翻譯、OCR 與影音處理皆離線完成。"
   },
   "optionsNoticeTitle": {
     "message": "使用前提：本擴充功能需搭配 XFileSuite macOS 桌面版 App"
@@ -237,13 +237,13 @@
     "message": "選取翻譯模式"
   },
   "optionsSelectionIcon": {
-    "message": "選取後顯示小圖示（推薦）"
+    "message": "選取文字後顯示懸浮圖示，點擊彈窗翻譯"
   },
   "optionsSelectionAuto": {
-    "message": "選取後自動彈出翻譯"
+    "message": "選取文字後自動彈出翻譯卡片"
   },
   "optionsSelectionOff": {
-    "message": "關閉自動選取提示"
+    "message": "關閉自動選取（僅保留右鍵選單與快速鍵）"
   },
   "optionsOcrLangLabel": {
     "message": "預設 OCR 辨識語言"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "已選 {0} 項"
+  },
+  "popupInlineSelection": {
+    "message": "嵌入式翻譯（懸停查看原文）"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "嵌入式劃詞翻譯"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "劃詞後直接在網頁中替換為譯文並加上底部虛線，懸停可看原文；取消勾選則恢復彈窗模式。"
+  },
+  "contentInlineOrigLabel": {
+    "message": "原文"
+  },
+  "contentInlineRestore": {
+    "message": "還原"
+  },
+  "popupSelectionTransTitle": {
+    "message": "劃詞翻譯"
+  },
+  "popupTextTransTitle": {
+    "message": "文字翻譯"
+  },
+  "popupSelOptInline": {
+    "message": "原地替換 · 懸停看原文"
+  },
+  "popupSelOptIcon": {
+    "message": "懸浮圖示 · 點擊彈窗"
+  },
+  "popupSelOptAuto": {
+    "message": "自動彈窗 · 選取即譯"
+  },
+  "popupSelOptOff": {
+    "message": "關閉選取 · 僅快速鍵"
+  },
+  "optionsSelectionInline": {
+    "message": "選取文字後原地替換為譯文，懸停查看原文（推薦）"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "啟動翻譯"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "停止翻譯"
   }
 }

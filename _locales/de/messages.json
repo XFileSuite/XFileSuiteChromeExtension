@@ -189,7 +189,7 @@
     "message": "XFileSuite-Einstellungen"
   },
   "optionsSubtitle": {
-    "message": "Verbinden Sie sich mit der lokalen XFileSuite-Desktop-App für Offline-Übersetzung, OCR, Spracherkennung und Audioextraktion"
+    "message": "Erfordert die XFileSuite macOS-Desktop-App (VIP). Übersetzung, OCR, Spracherkennung und Audioextraktion laufen vollständig offline."
   },
   "optionsNoticeTitle": {
     "message": "Voraussetzung: Diese Erweiterung benötigt die XFileSuite macOS-Desktop-App"
@@ -237,13 +237,13 @@
     "message": "Auswahl-Übersetzungsmodus"
   },
   "optionsSelectionIcon": {
-    "message": "Icon nach Auswahl anzeigen (empfohlen)"
+    "message": "Symbol anzeigen, Klick öffnet Übersetzung"
   },
   "optionsSelectionAuto": {
-    "message": "Nach Auswahl automatisch übersetzen"
+    "message": "Übersetzungs-Popup automatisch öffnen"
   },
   "optionsSelectionOff": {
-    "message": "Automatischen Auswahlhinweis deaktivieren"
+    "message": "Aus (nur Kontextmenü & Tastenkürzel)"
   },
   "optionsOcrLangLabel": {
     "message": "Standard-OCR-Sprache"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "{0} ausgewählt"
+  },
+  "popupInlineSelection": {
+    "message": "Inline-Übersetzung (Original per Hover)"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "Inline-Auswahlübersetzung"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "Ersetzt markierten Text direkt auf der Seite mit gestrichelter Unterstreichung (Original per Hover). Deaktivieren für Popup-Karten."
+  },
+  "contentInlineOrigLabel": {
+    "message": "Original"
+  },
+  "contentInlineRestore": {
+    "message": "Wiederherstellen"
+  },
+  "popupSelectionTransTitle": {
+    "message": "Auswahlübersetzung"
+  },
+  "popupTextTransTitle": {
+    "message": "Textübersetzung"
+  },
+  "popupSelOptInline": {
+    "message": "Direkt ersetzen · Original per Hover"
+  },
+  "popupSelOptIcon": {
+    "message": "Symbol · Klick öffnet Popup"
+  },
+  "popupSelOptAuto": {
+    "message": "Auto-Popup · sofort übersetzen"
+  },
+  "popupSelOptOff": {
+    "message": "Aus · nur Kürzel & Menü"
+  },
+  "optionsSelectionInline": {
+    "message": "Direkt auf der Seite ersetzen, Original per Hover (empfohlen)"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "Übersetzung starten"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "Übersetzung stoppen"
   }
 }

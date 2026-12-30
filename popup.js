@@ -14,11 +14,14 @@ const statusBadge = document.getElementById("statusBadge");
 const openOptionsBtn = document.getElementById("openOptionsBtn");
 
 const selectionModeSelect = document.getElementById("selectionModeSelect");
+const popupFooter = document.getElementById("popupFooter");
 const sourceLangSelect = document.getElementById("sourceLangSelect");
 const swapLangBtn = document.getElementById("swapLangBtn");
 const targetLangSelect = document.getElementById("targetLangSelect");
 const pageTranslateBtn = document.getElementById("pageTranslateBtn");
 const pageTranslateReplaceBtn = document.getElementById("pageTranslateReplaceBtn");
+const pageTranslateToggleBtn = document.getElementById("pageTranslateToggleBtn");
+const pageTranslateStatus = document.getElementById("pageTranslateStatus");
 const clearPageTranslateBtn = document.getElementById("clearPageTranslateBtn");
 
 const siteRuleBar = document.getElementById("siteRuleBar");
@@ -152,6 +155,64 @@ function setResult(el, text, kind = "normal") {
   if (kind === "error") el.classList.add("error");
 }
 
+let isServiceConnected = false;
+
+function syncTranslateBtn() {
+  translateBtn.disabled = !isServiceConnected || !translateInput.value.trim();
+}
+
+function syncOcrImageBtn() {
+  ocrImageBtn.disabled = !isServiceConnected || !selectedOcrFile;
+}
+
+function syncTranscribeBtn() {
+  transcribeBtn.disabled =
+    !isServiceConnected || !(selectedAudioFile || pageAudioSelect.value);
+}
+
+function syncExtractVideoBtn() {
+  extractVideoBtn.disabled =
+    !isServiceConnected || !(selectedVideoFile || pageVideoSelect.value);
+}
+
+function syncConnectionUi() {
+  const disabled = !isServiceConnected;
+  selectionModeSelect.disabled = disabled;
+  sourceLangSelect.disabled = disabled;
+  swapLangBtn.disabled = disabled;
+  targetLangSelect.disabled = disabled;
+  pageTranslateBtn.disabled = disabled;
+  pageTranslateReplaceBtn.disabled = disabled;
+  clearPageTranslateBtn.disabled = disabled;
+  pageTranslateToggleBtn.disabled = disabled;
+  siteDisableSelectionCheck.disabled = disabled;
+  siteAutoTranslateSelect.disabled = disabled;
+  ocrLangSelect.disabled = disabled;
+  ocrAutoTranslateCheck.disabled = disabled;
+  ocrTargetLangSelect.disabled = disabled;
+  regionOcrBtn.disabled = disabled;
+  ocrFileInput.disabled = disabled;
+  audioFileInput.disabled = disabled;
+  recordAudioBtn.disabled = disabled;
+  pageAudioSelect.disabled = disabled;
+  refreshAudiosBtn.disabled = disabled;
+  audioExportSrtCheck.disabled = disabled;
+  audioBilingualSrtCheck.disabled = disabled;
+  videoFileInput.disabled = disabled;
+  pageVideoSelect.disabled = disabled;
+  refreshVideosBtn.disabled = disabled;
+  videoFormatSelect.disabled = disabled;
+  videoTranscribeCheck.disabled = disabled;
+  videoExportSrtCheck.disabled = disabled;
+  videoBilingualSrtCheck.disabled = disabled;
+  translateInput.disabled = disabled;
+  lineByLineCheck.disabled = disabled;
+  syncTranslateBtn();
+  syncOcrImageBtn();
+  syncTranscribeBtn();
+  syncExtractVideoBtn();
+}
+
 function resetAudioSrtState() {
   lastAudioSrt = "";
   lastAudioSrtName = "subtitle.srt";
@@ -203,6 +264,7 @@ function switchTab(tabName) {
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `panel-${tabName}`);
   });
+  popupFooter.hidden = tabName !== "toolbox";
 }
 
 function switchTool(toolName) {
@@ -238,6 +300,7 @@ async function refreshHealth() {
   const res = await sendRuntime({ type: "CHECK_HEALTH" });
   statusBadge.className = "status-badge";
   if (res.ok && res.data) {
+    isServiceConnected = true;
     if (res.data.vip) {
       statusBadge.textContent = t("popupStatusConnectedVip");
       statusBadge.classList.add("ok");
@@ -246,9 +309,11 @@ async function refreshHealth() {
       statusBadge.classList.add("warn");
     }
   } else {
+    isServiceConnected = false;
     statusBadge.textContent = t("popupStatusDisconnected");
     statusBadge.classList.add("err");
   }
+  syncConnectionUi();
 }
 
 async function probePageAudios() {
@@ -272,6 +337,8 @@ async function probePageAudios() {
     }
   } catch {
     // Protected page
+  } finally {
+    syncTranscribeBtn();
   }
 }
 
@@ -296,6 +363,8 @@ async function probePageVideos() {
     }
   } catch {
     // Protected page
+  } finally {
+    syncExtractVideoBtn();
   }
 }
 
@@ -386,6 +455,57 @@ async function doTranslate() {
   setResult(translateResult, lastTranslatedText, "normal");
 }
 
+function formatOcrResultText(data) {
+  const lines = Array.isArray(data?.lines) ? data.lines : [];
+  if (!lines.length) return data?.text || "";
+  const rows = [];
+  let current = [lines[0]];
+  for (let i = 1; i < lines.length; i++) {
+    const prev = lines[i - 1];
+    const curr = lines[i];
+    const pTop = Number(prev.top) || 0;
+    const pBottom = Number(prev.bottom) || 0;
+    const pLeft = Number(prev.left) || 0;
+    const cTop = Number(curr.top) || 0;
+    const cBottom = Number(curr.bottom) || 0;
+    const cLeft = Number(curr.left) || 0;
+    const pH = pBottom - pTop;
+    const cH = cBottom - cTop;
+    const minH = Math.min(pH, cH);
+    const maxH = Math.max(pH, cH);
+    const overlap = Math.min(pBottom, cBottom) - Math.max(pTop, cTop);
+    const centerDelta = Math.abs((cTop + cBottom) / 2 - (pTop + pBottom) / 2);
+    const sameRow =
+      minH > 0 &&
+      cLeft >= pLeft - 0.02 &&
+      (overlap >= minH * 0.25 || centerDelta <= maxH * 0.6);
+    if (sameRow) {
+      current.push(curr);
+    } else {
+      rows.push(current);
+      current = [curr];
+    }
+  }
+  rows.push(current);
+  const out = [];
+  for (const row of rows) {
+    let bucket = [];
+    for (const line of row) {
+      const parts = String(line?.text ?? "").split("\n");
+      for (let i = 0; i < parts.length; i++) {
+        if (i > 0 && bucket.length) {
+          out.push(bucket.join(" "));
+          bucket = [];
+        }
+        const trimmed = parts[i].trim();
+        if (trimmed) bucket.push(trimmed);
+      }
+    }
+    if (bucket.length) out.push(bucket.join(" "));
+  }
+  return out.length ? out.join("\n") : data?.text || "";
+}
+
 async function doOcrImage() {
   if (!selectedOcrFile) {
     lastOcrText = "";
@@ -423,7 +543,7 @@ async function doOcrImage() {
       setResult(ocrResult, res.error?.message || t("errOcrFailed"), "error");
       return;
     }
-    lastOcrText = res.data?.text || "";
+    lastOcrText = formatOcrResultText(res.data).trim();
     lastOcrTable = res.data?.isTable && res.data?.table ? res.data.table : null;
     copyOcrBtn.disabled = !lastOcrText;
     ocrTableExportRow.hidden = !lastOcrTable;
@@ -537,6 +657,7 @@ async function toggleRecording() {
       });
       pageAudioSelect.value = "";
       audioFileName.textContent = t("msgRecordedFile", selectedAudioFile.name);
+      syncTranscribeBtn();
     };
     mediaRecorder.start();
     recordAudioBtn.textContent = t("popupBtnStopRecord");
@@ -667,14 +788,19 @@ async function openLargeCropWindow(file) {
   const left = Math.max(0, Math.round(winLeft + (winW - width) / 2));
   const top = Math.max(0, Math.round(winTop + (winH - height) / 2));
 
-  await chrome.windows.create({
-    url: chrome.runtime.getURL("ocr-crop.html"),
-    type: "popup",
-    width,
-    height,
-    left,
-    top,
-  });
+  const cropUrl = chrome.runtime.getURL("ocr-crop.html");
+  try {
+    await chrome.windows.create({
+      url: cropUrl,
+      type: "popup",
+      width,
+      height,
+      left,
+      top,
+    });
+  } catch {
+    await chrome.tabs.create({ url: cropUrl });
+  }
   window.close();
 }
 
@@ -683,16 +809,19 @@ async function setOcrFile(file) {
   if (!file) {
     selectedOcrFile = null;
     ocrFileName.textContent = t("popupOcrFileDefault");
+    syncOcrImageBtn();
     return;
   }
   if (file.size > MAX_IMAGE_BYTES) {
     selectedOcrFile = null;
     ocrFileName.textContent = t("popupOcrFileDefault");
+    syncOcrImageBtn();
     setResult(ocrResult, t("errImageOver20MB"), "error");
     return;
   }
   selectedOcrFile = file;
   ocrFileName.textContent = file.name;
+  syncOcrImageBtn();
   try {
     await openLargeCropWindow(file);
   } catch (err) {
@@ -709,12 +838,15 @@ function setAudioFile(file) {
   } else {
     audioFileName.textContent = t("popupAudioFileDefault");
   }
+  syncTranscribeBtn();
 }
 
 function setVideoFile(file) {
   selectedVideoFile = file;
   if (selectedVideoFile && selectedVideoFile.size > MAX_VIDEO_BYTES) {
+    selectedVideoFile = null;
     resetVideoDownloadState();
+    syncExtractVideoBtn();
     setResult(videoResult, t("errVideoOver70MB"), "error");
     return;
   }
@@ -725,6 +857,7 @@ function setVideoFile(file) {
   } else {
     videoFileName.textContent = t("popupVideoFileDefault");
   }
+  syncExtractVideoBtn();
 }
 
 document.querySelectorAll(".tab").forEach((btn) => {
@@ -793,17 +926,132 @@ swapLangBtn.addEventListener("click", () => {
   saveConfig({ sourceLanguage: curTarget, targetLanguage: nextTarget });
 });
 
+translateInput.addEventListener("input", syncTranslateBtn);
 translateBtn.addEventListener("click", doTranslate);
 copyTranslateBtn.addEventListener("click", () =>
   copyWithFeedback(copyTranslateBtn, lastTranslatedText, "popupBtnCopyTranslation")
 );
 
-pageTranslateBtn.addEventListener("click", () =>
-  sendPageCommand("START_PAGE_TRANSLATION", { mode: "bilingual" })
-);
-pageTranslateReplaceBtn.addEventListener("click", () =>
-  sendPageCommand("START_PAGE_TRANSLATION", { mode: "replace" })
-);
+let currentPageTranslateMode = "bilingual";
+let isPageTranslating = false;
+
+function setPageTranslateModeUi(mode) {
+  currentPageTranslateMode = mode === "replace" ? "replace" : "bilingual";
+  const isReplace = currentPageTranslateMode === "replace";
+  pageTranslateBtn.classList.toggle("active", !isReplace);
+  pageTranslateReplaceBtn.classList.toggle("active", isReplace);
+}
+
+function setPageTranslateError(message) {
+  const clean = String(message || "").trim();
+  pageTranslateStatus.textContent = clean;
+  pageTranslateStatus.hidden = !clean;
+}
+
+function setPageTranslateActiveUi(active) {
+  isPageTranslating = Boolean(active);
+  pageTranslateToggleBtn.disabled = !isServiceConnected;
+  pageTranslateToggleBtn.textContent = isPageTranslating
+    ? t("popupBtnStopPageTranslate")
+    : t("popupBtnStartPageTranslate");
+  pageTranslateToggleBtn.classList.toggle("danger", isPageTranslating);
+}
+
+async function syncPageTranslationState() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) {
+      setPageTranslateActiveUi(false);
+      return;
+    }
+    const res = await chrome.tabs.sendMessage(tab.id, {
+      type: "GET_PAGE_TRANSLATION_STATE",
+    });
+    if (res?.ok && res.active) {
+      setPageTranslateActiveUi(true);
+      if (res.mode) setPageTranslateModeUi(res.mode);
+    } else {
+      setPageTranslateActiveUi(false);
+    }
+  } catch {
+    setPageTranslateActiveUi(false);
+  }
+}
+
+async function switchActivePageMode(mode) {
+  setPageTranslateModeUi(mode);
+  saveConfig({ pageTranslateMode: mode });
+  if (!isPageTranslating) return;
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    await chrome.tabs.sendMessage(tab.id, {
+      type: "SET_PAGE_TRANSLATION_MODE",
+      mode,
+    });
+  } catch {
+    // ignore if tab is restricted or closed
+  }
+}
+
+pageTranslateBtn.addEventListener("click", () => switchActivePageMode("bilingual"));
+pageTranslateReplaceBtn.addEventListener("click", () => switchActivePageMode("replace"));
+pageTranslateToggleBtn.addEventListener("click", async () => {
+  if (isPageTranslating) {
+    setPageTranslateError("");
+    sendPageCommand("CLEAR_PAGE_TRANSLATION");
+    return;
+  }
+  setPageTranslateError("");
+  pageTranslateToggleBtn.disabled = true;
+  pageTranslateToggleBtn.textContent = t("statusTranslating", "Translating...");
+  try {
+    const health = await sendRuntime({ type: "CHECK_HEALTH" });
+    if (!health.ok) {
+      setPageTranslateError(health.error?.message || t("errAppUnreachable"));
+      setPageTranslateActiveUi(false);
+      return;
+    }
+    if (!health.data?.vip) {
+      setPageTranslateError(t("errVipRequired"));
+      setPageTranslateActiveUi(false);
+      return;
+    }
+
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) {
+      setPageTranslateError(t("errProtectedPageTranslate"));
+      setPageTranslateActiveUi(false);
+      return;
+    }
+
+    let res;
+    try {
+      res = await chrome.tabs.sendMessage(tab.id, {
+        type: "START_PAGE_TRANSLATION",
+        mode: currentPageTranslateMode,
+      });
+    } catch {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content.js"],
+      });
+      res = await chrome.tabs.sendMessage(tab.id, {
+        type: "START_PAGE_TRANSLATION",
+        mode: currentPageTranslateMode,
+      });
+    }
+    if (!res?.ok) {
+      if (res?.error) setPageTranslateError(res.error);
+      setPageTranslateActiveUi(false);
+      return;
+    }
+    window.close();
+  } catch (err) {
+    setPageTranslateError(err?.message || t("errProtectedPageTranslate"));
+    setPageTranslateActiveUi(false);
+  }
+});
 clearPageTranslateBtn.addEventListener("click", () =>
   sendPageCommand("CLEAR_PAGE_TRANSLATION")
 );
@@ -859,7 +1107,9 @@ exportOcrTsvBtn.addEventListener("click", () => {
 translateOcrBtn.addEventListener("click", () => {
   if (!lastOcrText) return;
   translateInput.value = lastOcrText;
-  switchTab("translate");
+  syncTranslateBtn();
+  switchTab("toolbox");
+  switchTool("text");
   doTranslate();
 });
 
@@ -872,6 +1122,7 @@ pageAudioSelect.addEventListener("change", () => {
     audioFileInput.value = "";
     audioFileName.textContent = t("popupAudioFileDefault");
   }
+  syncTranscribeBtn();
 });
 refreshAudiosBtn.addEventListener("click", probePageAudios);
 recordAudioBtn.addEventListener("click", toggleRecording);
@@ -886,7 +1137,9 @@ downloadAudioSrtBtn.addEventListener("click", () => {
 translateAudioBtn.addEventListener("click", () => {
   if (!lastAudioText) return;
   translateInput.value = lastAudioText;
-  switchTab("translate");
+  syncTranslateBtn();
+  switchTab("toolbox");
+  switchTool("text");
   doTranslate();
 });
 
@@ -899,6 +1152,7 @@ pageVideoSelect.addEventListener("change", () => {
     videoFileInput.value = "";
     videoFileName.textContent = t("popupVideoFileDefault");
   }
+  syncExtractVideoBtn();
 });
 refreshVideosBtn.addEventListener("click", probePageVideos);
 extractVideoBtn.addEventListener("click", doExtractVideo);
@@ -929,7 +1183,13 @@ window.addEventListener("pagehide", () => {
     const cfg = await getConfig();
     await initI18n(cfg.uiLanguage || "auto");
     applyI18n(document);
-    selectionModeSelect.value = cfg.selectionMode;
+    selectionModeSelect.value = ["inline", "icon", "auto", "off"].includes(
+      cfg.selectionMode
+    )
+      ? cfg.selectionMode
+      : "inline";
+    setPageTranslateModeUi(cfg.pageTranslateMode || "bilingual");
+    popupFooter.hidden = true;
     ocrAutoTranslateCheck.checked = Boolean(cfg.ocrAutoTranslate);
     ocrTargetLangRow.hidden = !ocrAutoTranslateCheck.checked;
     populateLanguages(
@@ -937,9 +1197,11 @@ window.addEventListener("pagehide", () => {
       cfg.targetLanguage,
       cfg.ocrLanguage || "auto"
     );
+    syncConnectionUi();
     await Promise.all([
       refreshHealth(),
       initCurrentSiteRule(),
+      syncPageTranslationState(),
       probePageAudios(),
       probePageVideos(),
     ]);

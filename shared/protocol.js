@@ -8,7 +8,8 @@ export const DEFAULT_CONFIG = {
   targetLanguage: "zh-Hans",
   ocrLanguage: "auto",
   ocrAutoTranslate: false,
-  selectionMode: "icon", // "icon" | "auto" | "off"
+  selectionMode: "inline", // "inline" | "icon" | "auto" | "off"
+  pageTranslateMode: "bilingual", // "bilingual" | "replace"
   siteRules: {}, // { [hostname]: { autoPageTranslate: "off"|"bilingual"|"replace", disableSelection: false } }
 };
 
@@ -120,7 +121,25 @@ export function validateLoopbackBaseUrl(raw) {
 }
 
 export async function getConfig() {
-  const stored = await chrome.storage.local.get(Object.keys(DEFAULT_CONFIG));
+  const stored = await chrome.storage.local.get([
+    ...Object.keys(DEFAULT_CONFIG),
+    "inlineSelectionTranslate",
+  ]);
+  const hasLegacyInline = Object.prototype.hasOwnProperty.call(
+    stored,
+    "inlineSelectionTranslate"
+  );
+  if (
+    stored.inlineSelectionTranslate === true &&
+    (stored.selectionMode === "icon" || stored.selectionMode === "auto")
+  ) {
+    stored.selectionMode = "inline";
+    await chrome.storage.local.set({ selectionMode: "inline" });
+    await chrome.storage.local.remove("inlineSelectionTranslate");
+  } else if (hasLegacyInline) {
+    await chrome.storage.local.remove("inlineSelectionTranslate");
+  }
+  delete stored.inlineSelectionTranslate;
   return { ...DEFAULT_CONFIG, ...stored };
 }
 

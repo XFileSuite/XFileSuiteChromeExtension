@@ -25,55 +25,51 @@
   <main class="tab-panels">
     <section id="panel-translate" class="panel active">
       <div class="section-card">
+        <div class="card-title-row">
+          <span class="card-title" data-i18n="popupSelectionTransTitle">Selection Translation</span>
+          <select id="selectionModeSelect" class="compact-select wide-select" title="Selection mode" data-i18n-title="popupSelModeTitle">
+            <option value="inline" selected data-i18n="popupSelOptInline">Inline replace</option>
+            <option value="icon" data-i18n="popupSelOptIcon">Floating icon</option>
+            <option value="auto" data-i18n="popupSelOptAuto">Auto popup</option>
+            <option value="off" data-i18n="popupSelOptOff">Off</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-card">
         <div class="card-title" data-i18n="popupPageTransTitle">Webpage Translation</div>
         <div class="lang-row">
           <select id="sourceLangSelect" title="Source language" data-i18n-title="popupSourceLangTitle"></select>
           <button id="swapLangBtn" class="ghost-btn small" type="button" title="Swap source and target languages" data-i18n-title="commonSwapLanguages">⇄</button>
           <select id="targetLangSelect" title="Target language" data-i18n-title="popupTargetLangTitle"></select>
         </div>
-        <div class="actions">
-          <button id="pageTranslateBtn" class="primary-btn flex-1" type="button" data-i18n="popupBtnBilingual">Bilingual</button>
-          <button id="pageTranslateReplaceBtn" class="ghost-btn flex-1" type="button" data-i18n="popupBtnReplace">Replace</button>
-          <button id="clearPageTranslateBtn" class="ghost-btn" type="button" data-i18n="popupBtnRestore">Restore</button>
-        </div>
-        <div id="siteRuleBar" class="site-rule-bar" hidden>
-          <div class="site-rule-row">
-            <span id="siteRuleHost" class="site-host"></span>
-            <label class="check-inline">
-              <input id="siteDisableSelectionCheck" type="checkbox" />
-              <span data-i18n="popupSiteDisableSelection">Disable selection</span>
-            </label>
+        <div class="page-trans-bar">
+          <div class="mode-switch" role="group">
+            <button id="pageTranslateBtn" class="mode-switch-btn active" type="button" data-i18n="popupBtnBilingual">Bilingual</button>
+            <button id="pageTranslateReplaceBtn" class="mode-switch-btn" type="button" data-i18n="popupBtnReplace">Replace</button>
           </div>
-          <label class="field-inline">
-            <span data-i18n="popupSiteAutoTranslate">Auto-translate on visit</span>
-            <select id="siteAutoTranslateSelect">
-              <option value="off" data-i18n="popupOptOff">Off</option>
-              <option value="bilingual" data-i18n="popupBtnBilingual">Bilingual</option>
-              <option value="replace" data-i18n="popupBtnReplace">Replace</option>
-            </select>
-          </label>
+          <button id="clearPageTranslateBtn" class="reset-icon-btn" type="button" title="Restore" data-i18n-title="popupBtnRestore" aria-label="Restore">↺</button>
         </div>
+        <button id="pageTranslateToggleBtn" class="primary-btn full" type="button" data-i18n="popupBtnStartPageTranslate">Start Translation</button>
+        <div id="pageTranslateStatus" class="page-trans-status" hidden></div>
       </div>
 
-      <div class="section-card">
-        <div class="card-title-row">
-          <span class="card-title" data-i18n="popupTextSelectionTitle">Text &amp; Selection</span>
-          <select id="selectionModeSelect" class="compact-select" title="Selection mode" data-i18n-title="popupSelModeTitle">
-            <option value="icon" data-i18n="popupSelModeIcon">Select: Icon</option>
-            <option value="auto" data-i18n="popupSelModeAuto">Select: Auto</option>
-            <option value="off" data-i18n="popupSelModeOff">Select: Off</option>
-          </select>
-        </div>
-        <textarea id="translateInput" placeholder="Enter or paste text to translate..." data-i18n-placeholder="popupTranslatePlaceholder"></textarea>
-        <div class="actions">
-          <button id="translateBtn" class="primary-btn" type="button" data-i18n="popupBtnTranslate">Translate</button>
-          <button id="copyTranslateBtn" class="ghost-btn" type="button" disabled data-i18n="popupBtnCopyTranslation">Copy Translation</button>
-          <label class="check-inline right-auto">
-            <input id="lineByLineCheck" type="checkbox" />
-            <span data-i18n="popupCheckLineByLine">Line by line</span>
+      <div id="siteRuleBar" class="section-card" hidden>
+        <div class="site-rule-row">
+          <span id="siteRuleHost" class="site-host"></span>
+          <label class="check-inline">
+            <input id="siteDisableSelectionCheck" type="checkbox" />
+            <span data-i18n="popupSiteDisableSelection">Disable selection</span>
           </label>
         </div>
-        <div id="translateResult" class="result-box muted" data-i18n="popupTranslateResultPlaceholder">Translation will appear here</div>
+        <label class="field-inline">
+          <span data-i18n="popupSiteAutoTranslate">Auto-translate on visit</span>
+          <select id="siteAutoTranslateSelect">
+            <option value="off" data-i18n="popupOptOff">Off</option>
+            <option value="bilingual" data-i18n="popupBtnBilingual">Bilingual</option>
+            <option value="replace" data-i18n="popupBtnReplace">Replace</option>
+          </select>
+        </label>
       </div>
     </section>
 
@@ -84,6 +80,8 @@
             <span data-i18n="popupOcrLangLabel">Language</span>
             <select id="ocrLangSelect"></select>
           </label>
+        </div>
+        <div class="quick-row">
           <label class="check-inline">
             <input id="ocrAutoTranslateCheck" type="checkbox" />
             <span data-i18n="popupOcrAutoTranslate">Auto-translate capture</span>
@@ -105,7 +103,7 @@
           </label>
         </div>
         <div class="actions">
-          <button id="ocrImageBtn" class="primary-btn" type="button" data-i18n="popupBtnRecognizeImage">Recognize Image</button>
+          <button id="ocrImageBtn" class="primary-btn" type="button" disabled data-i18n="popupBtnRecognizeImage">Recognize Image</button>
           <button id="copyOcrBtn" class="ghost-btn" type="button" disabled data-i18n="commonCopy">Copy</button>
         </div>
         <div id="ocrResult" class="result-box muted" data-i18n="popupOcrResultPlaceholder">OCR result will appear here</div>
@@ -124,6 +122,7 @@
       <div class="segmented" role="tablist">
         <button class="seg-btn active" data-tool="audio" type="button" data-i18n="popupToolAudio">Audio Transcribe</button>
         <button class="seg-btn" data-tool="video" type="button" data-i18n="popupToolVideo">Video to Audio</button>
+        <button class="seg-btn" data-tool="text" type="button" data-i18n="popupTextTransTitle">Text Translation</button>
       </div>
 
       <div id="tool-audio" class="tool-pane active">
@@ -158,7 +157,7 @@
             </div>
           </div>
 
-          <button id="transcribeBtn" class="primary-btn full" type="button" data-i18n="popupBtnStartTranscribe">Start Transcription</button>
+          <button id="transcribeBtn" class="primary-btn full" type="button" disabled data-i18n="popupBtnStartTranscribe">Start Transcription</button>
 
           <div class="result-block">
             <div class="result-header">
@@ -219,7 +218,7 @@
             </div>
           </div>
 
-          <button id="extractVideoBtn" class="primary-btn full" type="button" data-i18n="popupBtnExtractAudio">Extract Audio</button>
+          <button id="extractVideoBtn" class="primary-btn full" type="button" disabled data-i18n="popupBtnExtractAudio">Extract Audio</button>
 
           <div class="result-block">
             <div class="result-header">
@@ -233,10 +232,25 @@
           </div>
         </div>
       </div>
+
+      <div id="tool-text" class="tool-pane">
+        <div class="section-card">
+          <textarea id="translateInput" placeholder="Enter or paste text to translate..." data-i18n-placeholder="popupTranslatePlaceholder"></textarea>
+          <div class="actions">
+            <button id="translateBtn" class="primary-btn" type="button" disabled data-i18n="popupBtnTranslate">Translate</button>
+            <button id="copyTranslateBtn" class="ghost-btn" type="button" disabled data-i18n="popupBtnCopyTranslation">Copy Translation</button>
+            <label class="check-inline right-auto">
+              <input id="lineByLineCheck" type="checkbox" />
+              <span data-i18n="popupCheckLineByLine">Line by line</span>
+            </label>
+          </div>
+          <div id="translateResult" class="result-box muted" data-i18n="popupTranslateResultPlaceholder">Translation will appear here</div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer id="popupFooter" class="footer" hidden>
     <span class="footer-brand" data-i18n="popupFooterBrand">XFileSuite · Multi-format Workbench</span>
     <span class="footer-links">
       <a href="https://xfilesuite.com" target="_blank" rel="noopener noreferrer" data-i18n="popupFooterWebsite">Website</a>

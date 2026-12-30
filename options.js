@@ -15,6 +15,7 @@ import {
   validateLoopbackBaseUrl,
 } from "./shared/protocol.js";
 
+const headerStatusBadge = document.getElementById("headerStatusBadge");
 const uiLanguageSelect = document.getElementById("uiLanguageSelect");
 const baseUrlInput = document.getElementById("baseUrlInput");
 const tokenInput = document.getElementById("tokenInput");
@@ -31,6 +32,34 @@ const clearAllSiteRulesBtn = document.getElementById("clearAllSiteRulesBtn");
 
 let cachedSiteRules = {};
 let healthState = "idle"; // "idle" | "custom"
+let lastHealthStatus = "checking"; // "checking" | "ok" | "warn" | "err"
+
+function renderHeaderStatus(status) {
+  lastHealthStatus = status;
+  headerStatusBadge.className = "status-badge";
+  if (status === "ok") {
+    headerStatusBadge.textContent = t("popupStatusConnectedVip");
+    headerStatusBadge.classList.add("ok");
+  } else if (status === "warn") {
+    headerStatusBadge.textContent = t("popupStatusConnectedNoVip");
+    headerStatusBadge.classList.add("warn");
+  } else if (status === "err") {
+    headerStatusBadge.textContent = t("popupStatusDisconnected");
+    headerStatusBadge.classList.add("err");
+  } else {
+    headerStatusBadge.textContent = t("popupStatusChecking");
+  }
+}
+
+async function refreshHeaderStatus(overrideCfg) {
+  renderHeaderStatus("checking");
+  try {
+    const data = await checkHealth(overrideCfg);
+    renderHeaderStatus(data?.vip ? "ok" : "warn");
+  } catch {
+    renderHeaderStatus("err");
+  }
+}
 
 function renderSiteRules(siteRules = {}) {
   cachedSiteRules = siteRules || {};
@@ -157,6 +186,7 @@ uiLanguageSelect.addEventListener("change", async () => {
     populateLanguages(curSource, curTarget, curOcr);
     selectionModeSelect.value = curSelMode;
     renderSiteRules(cachedSiteRules);
+    renderHeaderStatus(lastHealthStatus);
     if (healthState === "idle") {
       healthResult.className = "health-box muted";
       healthResult.textContent = t("optionsHealthIdle");
@@ -191,6 +221,7 @@ testBtn.addEventListener("click", async () => {
   healthResult.textContent = t("optionsHealthConnecting");
   try {
     const data = await checkHealth(readForm());
+    renderHeaderStatus(data?.vip ? "ok" : "warn");
     const caps = data.capabilities || {};
     const capList = Object.entries(caps)
       .filter(([, v]) => Boolean(v))
@@ -204,6 +235,7 @@ testBtn.addEventListener("click", async () => {
       t("optionsHealthCaps", capList || t("optionsHealthCapsNone")),
     ].join("\n");
   } catch (err) {
+    renderHeaderStatus("err");
     healthResult.className = "health-box err";
     healthResult.textContent = err?.message || t("optionsHealthFailed");
   }
@@ -222,9 +254,11 @@ testBtn.addEventListener("click", async () => {
       cfg.targetLanguage,
       cfg.ocrLanguage || "auto"
     );
-    selectionModeSelect.value = cfg.selectionMode;
+    selectionModeSelect.value = cfg.selectionMode || "inline";
     renderSiteRules(cfg.siteRules);
+    refreshHeaderStatus();
   } catch (err) {
+    renderHeaderStatus("err");
     healthState = "custom";
     healthResult.className = "health-box err";
     healthResult.textContent = err?.message || t("optionsHealthLoadFailed");

@@ -38,7 +38,7 @@
     targetLanguage: "zh-Hans",
     ocrLanguage: "auto",
     ocrAutoTranslate: false,
-    selectionMode: "icon",
+    selectionMode: "inline",
     siteRules: {},
   };
   let didAutoTranslateForPage = false;
@@ -59,6 +59,10 @@
   let regionOverlayEl = null;
   let lastSelectionText = "";
   let lastSelectionRect = null;
+  let lastSelectionRange = null;
+  let inlineTipEl = null;
+  let inlineTipHideTimer = null;
+  const inlineTransRecords = [];
   let currentCardSourceText = "";
   let lastDetectedSourceLanguage = "";
   let translateCardRunId = 0;
@@ -360,6 +364,80 @@
         background: #2563eb;
         border-color: #2563eb;
       }
+      .xfs-inline-tip {
+        position: fixed;
+        z-index: 2147483647;
+        max-width: 340px;
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 8px;
+        padding: 9px 12px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .xfs-inline-tip-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .xfs-inline-tip-label {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .xfs-inline-tip-restore {
+        border: 1px solid #3b82f6;
+        background: #2563eb;
+        color: #ffffff;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .xfs-inline-tip-restore:hover {
+        background: #1d4ed8;
+        border-color: #2563eb;
+      }
+      .xfs-inline-tip-text {
+        word-break: break-word;
+        white-space: pre-wrap;
+        color: #f8fafc;
+      }
+      .xfs-inline-loading {
+        position: fixed;
+        z-index: 2147483647;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.88);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .xfs-inline-spinner {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(248, 250, 252, 0.35);
+        border-top-color: #60a5fa;
+        animation: xfs-spin 0.7s linear infinite;
+      }
+      @keyframes xfs-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
     `;
     shadow.appendChild(style);
     (document.documentElement || document.body).appendChild(host);
@@ -390,10 +468,20 @@
     if (!isContextValid() || !chrome.storage?.local) return;
     try {
       chrome.storage.local.get(
-        ["uiLanguage", "sourceLanguage", "targetLanguage", "ocrLanguage", "ocrAutoTranslate", "selectionMode", "siteRules"],
+        ["uiLanguage", "sourceLanguage", "targetLanguage", "ocrLanguage", "ocrAutoTranslate", "selectionMode", "inlineSelectionTranslate", "siteRules"],
         (items) => {
           if (!isContextValid() || chrome.runtime?.lastError) return;
-          if (items) config = { ...config, ...items };
+          if (items) {
+            const next = { ...items };
+            if (
+              next.inlineSelectionTranslate === true &&
+              (next.selectionMode === "icon" || next.selectionMode === "auto")
+            ) {
+              next.selectionMode = "inline";
+            }
+            delete next.inlineSelectionTranslate;
+            config = { ...config, ...next };
+          }
           loadI18n().then(() => {
             if (!didAutoTranslateForPage) {
               const rule = getCurrentSiteRule();
@@ -503,20 +591,409 @@
     const text = sel.toString().trim();
     if (!text) return null;
     let rect = null;
+    let range = null;
     try {
-      const range = sel.getRangeAt(0);
-      const r = range.getBoundingClientRect();
+      const activeRange = sel.getRangeAt(0);
+      const r = activeRange.getBoundingClientRect();
       if (r && (r.width > 0 || r.height > 0)) rect = r;
+      range = activeRange.cloneRange();
     } catch {
       rect = null;
+      range = null;
     }
-    return { text, rect };
+    return { text, rect, range };
   }
 
-  function showSelectionIcon(text, rect) {
+  function hideInlineTooltip(immediate = false) {
+    if (inlineTipHideTimer) {
+      clearTimeout(inlineTipHideTimer);
+      inlineTipHideTimer = null;
+    }
+    if (immediate) {
+      if (inlineTipEl) {
+        inlineTipEl.remove();
+        inlineTipEl = null;
+      }
+      return;
+    }
+    inlineTipHideTimer = setTimeout(() => {
+      if (inlineTipEl) {
+        inlineTipEl.remove();
+        inlineTipEl = null;
+      }
+      inlineTipHideTimer = null;
+    }, 160);
+  }
+
+  function showInlineTooltip(spanEl, origText, onRestore) {
+    if (inlineTipHideTimer) {
+      clearTimeout(inlineTipHideTimer);
+      inlineTipHideTimer = null;
+    }
+    const root = ensureShadow();
+    if (inlineTipEl) {
+      inlineTipEl.remove();
+      inlineTipEl = null;
+    }
+    const tip = document.createElement("div");
+    tip.className = "xfs-inline-tip";
+
+    const head = document.createElement("div");
+    head.className = "xfs-inline-tip-head";
+    const label = document.createElement("span");
+    label.className = "xfs-inline-tip-label";
+    label.textContent = t("contentInlineOrigLabel", "Original");
+    const restoreBtn = document.createElement("button");
+    restoreBtn.className = "xfs-inline-tip-restore";
+    restoreBtn.type = "button";
+    restoreBtn.textContent = t("contentInlineRestore", "Restore");
+    restoreBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideInlineTooltip(true);
+      if (onRestore) onRestore();
+    });
+    head.append(label, restoreBtn);
+
+    const body = document.createElement("div");
+    body.className = "xfs-inline-tip-text";
+    body.textContent = origText;
+
+    tip.append(head, body);
+    tip.addEventListener("mouseenter", () => {
+      if (inlineTipHideTimer) {
+        clearTimeout(inlineTipHideTimer);
+        inlineTipHideTimer = null;
+      }
+    });
+    tip.addEventListener("mouseleave", () => {
+      hideInlineTooltip(false);
+    });
+    tip.addEventListener("mousedown", (e) => e.stopPropagation());
+    tip.addEventListener("mouseup", (e) => e.stopPropagation());
+
+    root.appendChild(tip);
+    inlineTipEl = tip;
+
+    const anchorRect = spanEl.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const rawTop =
+      anchorRect.top - tipRect.height - 8 >= 8
+        ? anchorRect.top - tipRect.height - 8
+        : anchorRect.bottom + 8;
+    const pos = clampPosition(anchorRect.left, rawTop, tipRect.width || 240, tipRect.height || 52);
+    tip.style.left = `${pos.left}px`;
+    tip.style.top = `${pos.top}px`;
+  }
+
+  function showInlineLoadingBadge(spanEl) {
+    const root = ensureShadow();
+    const badge = document.createElement("div");
+    badge.className = "xfs-inline-loading";
+    const spinner = document.createElement("span");
+    spinner.className = "xfs-inline-spinner";
+    const label = document.createElement("span");
+    label.textContent = t("statusTranslating", "Translating...");
+    badge.append(spinner, label);
+    root.appendChild(badge);
+
+    const anchorRect = spanEl.getBoundingClientRect();
+    const badgeRect = badge.getBoundingClientRect();
+    const rawTop =
+      anchorRect.top - badgeRect.height - 6 >= 8
+        ? anchorRect.top - badgeRect.height - 6
+        : anchorRect.bottom + 6;
+    const rawLeft = anchorRect.left + (anchorRect.width - badgeRect.width) / 2;
+    const pos = clampPosition(rawLeft, rawTop, badgeRect.width || 72, badgeRect.height || 22);
+    badge.style.left = `${pos.left}px`;
+    badge.style.top = `${pos.top}px`;
+
+    return () => {
+      if (badge.isConnected) badge.remove();
+    };
+  }
+
+  const INLINE_UNSAFE_ANCESTOR_TAGS = new Set([
+    "INPUT",
+    "TEXTAREA",
+    "SELECT",
+    "BUTTON",
+    "OPTION",
+    "SCRIPT",
+    "STYLE",
+    "CODE",
+    "PRE",
+    "SVG",
+  ]);
+  function isUnsafeInlineNode(node) {
+    const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+    if (!el) return true;
+    if (INLINE_UNSAFE_ANCESTOR_TAGS.has(el.tagName)) return true;
+    if (
+      el.closest(
+        `#${HOST_ID}, [contenteditable='true'], [data-xfs-inline-trans='1'], input, textarea, select, button, script, style, code, pre, svg`
+      )
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function collectInlineRangeSlices(range) {
+    if (!range || range.collapsed) return [];
+    const nodes = [];
+    if (
+      range.startContainer === range.endContainer &&
+      range.startContainer.nodeType === Node.TEXT_NODE
+    ) {
+      nodes.push(range.startContainer);
+    } else {
+      const rootNode = range.commonAncestorContainer;
+      if (!rootNode) return [];
+      try {
+        const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+        let current;
+        while ((current = walker.nextNode())) {
+          if (range.intersectsNode(current)) {
+            nodes.push(current);
+          }
+        }
+      } catch {
+        return [];
+      }
+    }
+
+    const rawSlices = [];
+    for (const node of nodes) {
+      if (isUnsafeInlineNode(node)) continue;
+      const parent = node.parentElement;
+      if (!parent || !isElementVisible(parent)) continue;
+      const raw = node.nodeValue || "";
+      if (!raw) continue;
+      const rawStart = node === range.startContainer ? range.startOffset : 0;
+      const rawEnd = node === range.endContainer ? range.endOffset : raw.length;
+      if (rawEnd <= rawStart) continue;
+      const sliceText = raw.slice(rawStart, rawEnd);
+      const m = sliceText.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const leadingLen = m ? m[1].length : 0;
+      const trailingLen = m ? m[3].length : 0;
+      const start = rawStart + leadingLen;
+      const end = rawEnd - trailingLen;
+      if (end <= start) continue;
+      const trimmed = raw.slice(start, end);
+      if (!trimmed) continue;
+      rawSlices.push({ node, start, end, trimmed });
+    }
+
+    if (rawSlices.length > 1) {
+      return rawSlices.filter((s) => !/^[\d\s\p{P}\p{S}]+$/u.test(s.trimmed));
+    }
+    return rawSlices;
+  }
+
+  function wrapTextSliceInPlace(slice) {
+    const { node, start, end, trimmed } = slice;
+    const parent = node.parentNode;
+    if (!parent || !node.isConnected) return null;
+    const raw = node.nodeValue || "";
+    const span = document.createElement("span");
+    span.setAttribute("data-xfs-inline-trans", "1");
+    span.style.cssText =
+      "border-bottom:1.5px dashed #94a3b8;padding-bottom:1px;opacity:0.65;border-radius:2px;transition:background-color 0.15s ease;";
+    span.textContent = trimmed;
+
+    const beforeText = raw.slice(0, start);
+    const afterText = raw.slice(end);
+    const frag = document.createDocumentFragment();
+    if (beforeText) frag.appendChild(document.createTextNode(beforeText));
+    frag.appendChild(span);
+    if (afterText) frag.appendChild(document.createTextNode(afterText));
+    parent.replaceChild(frag, node);
+
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      if (span.isConnected && span.parentNode) {
+        const p = span.parentNode;
+        p.replaceChild(document.createTextNode(trimmed), span);
+        p.normalize();
+      }
+      const idx = inlineTransRecords.findIndex((r) => r.span === span);
+      if (idx >= 0) inlineTransRecords.splice(idx, 1);
+    };
+
+    inlineTransRecords.push({ span, restore });
+    return {
+      span,
+      origText: trimmed,
+      restore,
+      isRestored: () => restored,
+    };
+  }
+
+  function applyTranslatedInlineItem(item, translatedText) {
+    if (item.isRestored() || !item.span.isConnected) return;
+    item.span.textContent = translatedText;
+    item.span.dataset.xfsOrig = item.origText;
+    item.span.style.cssText =
+      "border-bottom:1.5px dashed #2563eb;padding-bottom:1px;cursor:help;text-decoration:none;border-radius:2px;transition:background-color 0.15s ease;";
+    item.span.addEventListener("mouseenter", () => {
+      item.span.style.backgroundColor = "rgba(37, 99, 235, 0.08)";
+      showInlineTooltip(item.span, item.origText, item.restore);
+    });
+    item.span.addEventListener("mouseleave", () => {
+      item.span.style.backgroundColor = "";
+      hideInlineTooltip(false);
+    });
+  }
+
+  async function translateSelectionInline(range, text, rect) {
+    const slices = collectInlineRangeSlices(range);
+    if (!slices.length || slices.length > 150) {
+      openTranslateCard(text, rect);
+      return;
+    }
+
+    const items = [];
+    try {
+      for (const slice of slices) {
+        const wrapped = wrapTextSliceInPlace(slice);
+        if (wrapped) items.push(wrapped);
+      }
+    } catch {
+      items.forEach((it) => it.restore());
+      openTranslateCard(text, rect);
+      return;
+    }
+
+    if (!items.length) {
+      openTranslateCard(text, rect);
+      return;
+    }
+
+    try {
+      window.getSelection()?.removeAllRanges();
+    } catch {
+      // ignore
+    }
+
+    const removeLoading = showInlineLoadingBadge(items[0].span);
+    const sourceLanguage =
+      config.sourceLanguage && config.sourceLanguage !== "auto"
+        ? config.sourceLanguage
+        : undefined;
+    const targetLanguage = config.targetLanguage || "zh-Hans";
+
+    if (items.length === 1) {
+      const item = items[0];
+      const res = await sendRuntime({
+        type: "TRANSLATE_TEXT",
+        text: item.origText,
+        sourceLanguage,
+        targetLanguage,
+      });
+      removeLoading();
+      if (item.isRestored()) return;
+      const translatedText = res?.ok ? (res.data?.translatedText || "").trim() : "";
+      if (!res?.ok || !translatedText) {
+        item.restore();
+        const shell = createCardShell({
+          title: t("contentTitleTranslate", "Translate"),
+          rect,
+        });
+        renderError(
+          shell.body,
+          shell.footer,
+          res?.error || { message: t("contentActionFailed", "Action failed") },
+          () => openTranslateCard(item.origText, rect)
+        );
+        return;
+      }
+      applyTranslatedInlineItem(item, translatedText);
+      return;
+    }
+
+    const groups = new Map();
+    for (const item of items) {
+      const bucket = groups.get(item.origText);
+      if (bucket) {
+        bucket.push(item);
+      } else {
+        groups.set(item.origText, [item]);
+      }
+    }
+    const uniqueTexts = Array.from(groups.keys());
+    const pendingItems = new Set(items);
+    let anySucceeded = false;
+
+    try {
+      for (let i = 0; i < uniqueTexts.length; i += 15) {
+        const chunk = uniqueTexts.slice(i, i + 15);
+        const res = await sendRuntime({
+          type: "TRANSLATE_BATCH",
+          texts: chunk,
+          sourceLanguage,
+          targetLanguage,
+        });
+        if (!res?.ok) {
+          removeLoading();
+          pendingItems.forEach((it) => it.restore());
+          pendingItems.clear();
+          if (!anySucceeded) {
+            const shell = createCardShell({
+              title: t("contentTitleTranslate", "Translate"),
+              rect,
+            });
+            renderError(
+              shell.body,
+              shell.footer,
+              res?.error || { message: t("contentActionFailed", "Action failed") },
+              () => openTranslateCard(text, rect)
+            );
+          }
+          return;
+        }
+        const translatedList = Array.isArray(res.data?.translatedTexts)
+          ? res.data.translatedTexts
+          : [];
+        chunk.forEach((origText, idx) => {
+          const translated = (translatedList[idx] || "").trim();
+          const targets = groups.get(origText) || [];
+          targets.forEach((it) => {
+            pendingItems.delete(it);
+            if (!it.isRestored()) {
+              if (translated && translated !== origText) {
+                applyTranslatedInlineItem(it, translated);
+                anySucceeded = true;
+              } else {
+                it.restore();
+              }
+            }
+          });
+        });
+      }
+    } finally {
+      removeLoading();
+      pendingItems.forEach((it) => it.restore());
+      pendingItems.clear();
+    }
+  }
+
+  function triggerSelectionTranslate(info) {
+    if (!info || !info.text) return;
+    if (config.selectionMode === "inline" && info.range) {
+      translateSelectionInline(info.range, info.text, info.rect);
+    } else {
+      openTranslateCard(info.text, info.rect);
+    }
+  }
+
+  function showSelectionIcon(text, rect, range) {
     hideIcon();
     lastSelectionText = text;
     lastSelectionRect = rect;
+    lastSelectionRange = range ? range.cloneRange() : null;
     const root = ensureShadow();
     const btn = document.createElement("button");
     btn.className = "xfs-icon";
@@ -537,8 +1014,13 @@
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      const captured = {
+        text: lastSelectionText,
+        rect: lastSelectionRect,
+        range: lastSelectionRange,
+      };
       hideIcon();
-      openTranslateCard(lastSelectionText, lastSelectionRect);
+      triggerSelectionTranslate(captured);
     });
 
     iconEl = btn;
@@ -1026,11 +1508,12 @@
       img.onerror = () => reject(new Error(t("contentErrLoadScreenshot", "Failed to load screenshot")));
       img.src = dataUrl;
     });
-    const dpr = window.devicePixelRatio || 1;
-    const sx = Math.max(0, Math.round(rect.left * dpr));
-    const sy = Math.max(0, Math.round(rect.top * dpr));
-    const sw = Math.min(img.width - sx, Math.round(rect.width * dpr));
-    const sh = Math.min(img.height - sy, Math.round(rect.height * dpr));
+    const scaleX = img.width / Math.max(1, window.innerWidth);
+    const scaleY = img.height / Math.max(1, window.innerHeight);
+    const sx = Math.max(0, Math.round(rect.left * scaleX));
+    const sy = Math.max(0, Math.round(rect.top * scaleY));
+    const sw = Math.min(img.width - sx, Math.round(rect.width * scaleX));
+    const sh = Math.min(img.height - sy, Math.round(rect.height * scaleY));
     if (sw <= 1 || sh <= 1) {
       throw new Error(t("contentErrSelectionTooSmall", "Selection is too small. Please drag again."));
     }
@@ -1041,6 +1524,57 @@
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
     const outUrl = canvas.toDataURL("image/png");
     return outUrl.split(",")[1];
+  }
+
+  function formatOcrResultText(data) {
+    const lines = Array.isArray(data?.lines) ? data.lines : [];
+    if (!lines.length) return data?.text || "";
+    const rows = [];
+    let current = [lines[0]];
+    for (let i = 1; i < lines.length; i++) {
+      const prev = lines[i - 1];
+      const curr = lines[i];
+      const pTop = Number(prev.top) || 0;
+      const pBottom = Number(prev.bottom) || 0;
+      const pLeft = Number(prev.left) || 0;
+      const cTop = Number(curr.top) || 0;
+      const cBottom = Number(curr.bottom) || 0;
+      const cLeft = Number(curr.left) || 0;
+      const pH = pBottom - pTop;
+      const cH = cBottom - cTop;
+      const minH = Math.min(pH, cH);
+      const maxH = Math.max(pH, cH);
+      const overlap = Math.min(pBottom, cBottom) - Math.max(pTop, cTop);
+      const centerDelta = Math.abs((cTop + cBottom) / 2 - (pTop + pBottom) / 2);
+      const sameRow =
+        minH > 0 &&
+        cLeft >= pLeft - 0.02 &&
+        (overlap >= minH * 0.25 || centerDelta <= maxH * 0.6);
+      if (sameRow) {
+        current.push(curr);
+      } else {
+        rows.push(current);
+        current = [curr];
+      }
+    }
+    rows.push(current);
+    const out = [];
+    for (const row of rows) {
+      let bucket = [];
+      for (const line of row) {
+        const parts = String(line?.text ?? "").split("\n");
+        for (let i = 0; i < parts.length; i++) {
+          if (i > 0 && bucket.length) {
+            out.push(bucket.join(" "));
+            bucket = [];
+          }
+          const trimmed = parts[i].trim();
+          if (trimmed) bucket.push(trimmed);
+        }
+      }
+      if (bucket.length) out.push(bucket.join(" "));
+    }
+    return out.length ? out.join("\n") : data?.text || "";
   }
 
   function startRegionOcr(options = {}) {
@@ -1107,6 +1641,8 @@
 
       // Wait a frame so the overlay is completely cleared before capturing.
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const cap = await sendRuntime({ type: "CAPTURE_VISIBLE_TAB" });
+
       const shell = showLoadingCard(
         autoTranslate
           ? t("contentTitleCaptureTranslate", "Capture & Translate")
@@ -1117,7 +1653,6 @@
       );
       const retryThis = () => startRegionOcr({ autoTranslate });
 
-      const cap = await sendRuntime({ type: "CAPTURE_VISIBLE_TAB" });
       if (!cap.ok || !cap.data?.dataUrl) {
         renderError(
           shell.body,
@@ -1146,7 +1681,7 @@
         renderError(shell.body, shell.footer, ocrRes.error, retryThis);
         return;
       }
-      const ocrText = (ocrRes.data?.text || "").trim();
+      const ocrText = formatOcrResultText(ocrRes.data).trim();
       const tableData =
         ocrRes.data?.isTable && ocrRes.data?.table ? ocrRes.data.table : null;
 
@@ -1209,7 +1744,7 @@
     const tableData = res.data?.isTable && res.data?.table ? res.data.table : null;
     showTextResultCard({
       title: t("contentTitleImageOcr", "Image OCR"),
-      text: res.data?.text || "",
+      text: formatOcrResultText(res.data).trim(),
       tableData,
     });
   }
@@ -1371,11 +1906,18 @@
         hideIcon();
         return;
       }
-      if (config.selectionMode === "auto") {
+      if (config.selectionMode === "inline") {
+        hideIcon();
+        if (info.range) {
+          translateSelectionInline(info.range, info.text, info.rect);
+        } else {
+          openTranslateCard(info.text, info.rect);
+        }
+      } else if (config.selectionMode === "auto") {
         hideIcon();
         openTranslateCard(info.text, info.rect);
       } else {
-        showSelectionIcon(info.text, info.rect);
+        showSelectionIcon(info.text, info.rect, info.range);
       }
     }, 10);
   });
@@ -1463,6 +2005,10 @@
       }
     });
     pageTransItems.length = 0;
+    const inlineSnapshot = inlineTransRecords.slice();
+    inlineTransRecords.length = 0;
+    inlineSnapshot.forEach((rec) => rec.restore());
+    hideInlineTooltip(true);
     removePageBar();
   }
 
@@ -1604,8 +2150,10 @@
     const runId = ++pageTransRunId;
     const nodes = collectTranslatableTextNodes();
     if (!nodes.length) {
-      renderPageBar(t("contentPageNoText", "No translatable text found"));
-      return;
+      return {
+        ok: false,
+        error: t("contentPageNoText", "No translatable text found"),
+      };
     }
 
     const groups = new Map();
@@ -1618,30 +2166,13 @@
       }
     }
     const uniqueTexts = Array.from(groups.keys());
-    renderPageBar(t("contentPageProgress", "Translating {0}/{1}", 0, uniqueTexts.length));
+    const sourceLanguage =
+      config.sourceLanguage && config.sourceLanguage !== "auto"
+        ? config.sourceLanguage
+        : undefined;
+    const targetLanguage = config.targetLanguage || "zh-Hans";
 
-    let done = 0;
-    let batchIndex = 0;
-    for (let i = 0; i < uniqueTexts.length; ) {
-      if (runId !== pageTransRunId) return;
-      const batchSize = batchIndex < 2 ? 6 : batchIndex < 4 ? 10 : 15;
-      batchIndex += 1;
-      const chunk = uniqueTexts.slice(i, i + batchSize);
-      i += chunk.length;
-      const res = await sendRuntime({
-        type: "TRANSLATE_BATCH",
-        texts: chunk,
-        sourceLanguage: config.sourceLanguage && config.sourceLanguage !== "auto" ? config.sourceLanguage : undefined,
-        targetLanguage: config.targetLanguage || "zh-Hans",
-      });
-      if (runId !== pageTransRunId) return;
-      if (!res.ok) {
-        renderPageBar(res.error?.message || t("contentPageFailed", "Page translation failed"));
-        return;
-      }
-      const translatedList = Array.isArray(res.data?.translatedTexts)
-        ? res.data.translatedTexts
-        : [];
+    const applyChunk = (chunk, translatedList) => {
       chunk.forEach((origText, idx) => {
         const translated = (translatedList[idx] || "").trim();
         if (!translated || translated === origText) return;
@@ -1652,12 +2183,75 @@
           applyPageItemMode(item, pageTransMode);
         });
       });
-      done += chunk.length;
-      renderPageBar(
-        t("contentPageProgress", "Translating {0}/{1}", Math.min(done, uniqueTexts.length), uniqueTexts.length)
-      );
+    };
+
+    const firstChunk = uniqueTexts.slice(0, 6);
+    const firstRes = await sendRuntime({
+      type: "TRANSLATE_BATCH",
+      texts: firstChunk,
+      sourceLanguage,
+      targetLanguage,
+    });
+    if (runId !== pageTransRunId) {
+      return { ok: false, error: "" };
     }
-    renderPageBar(t("contentPageDone", "Translated {0} segments", pageTransItems.length));
+    if (!firstRes.ok) {
+      return {
+        ok: false,
+        error: firstRes.error?.message || t("contentPageFailed", "Page translation failed"),
+      };
+    }
+
+    applyChunk(
+      firstChunk,
+      Array.isArray(firstRes.data?.translatedTexts)
+        ? firstRes.data.translatedTexts
+        : []
+    );
+
+    let done = firstChunk.length;
+    let cursor = firstChunk.length;
+    if (cursor >= uniqueTexts.length) {
+      renderPageBar(t("contentPageDone", "Translated {0} segments", pageTransItems.length));
+      return { ok: true };
+    }
+
+    renderPageBar(
+      t("contentPageProgress", "Translating {0}/{1}", Math.min(done, uniqueTexts.length), uniqueTexts.length)
+    );
+
+    (async () => {
+      let batchIndex = 1;
+      while (cursor < uniqueTexts.length) {
+        if (runId !== pageTransRunId) return;
+        const batchSize = batchIndex < 2 ? 6 : batchIndex < 4 ? 10 : 15;
+        batchIndex += 1;
+        const chunk = uniqueTexts.slice(cursor, cursor + batchSize);
+        cursor += chunk.length;
+        const res = await sendRuntime({
+          type: "TRANSLATE_BATCH",
+          texts: chunk,
+          sourceLanguage,
+          targetLanguage,
+        });
+        if (runId !== pageTransRunId) return;
+        if (!res.ok) {
+          renderPageBar(res.error?.message || t("contentPageFailed", "Page translation failed"));
+          return;
+        }
+        applyChunk(
+          chunk,
+          Array.isArray(res.data?.translatedTexts) ? res.data.translatedTexts : []
+        );
+        done += chunk.length;
+        renderPageBar(
+          t("contentPageProgress", "Translating {0}/{1}", Math.min(done, uniqueTexts.length), uniqueTexts.length)
+        );
+      }
+      renderPageBar(t("contentPageDone", "Translated {0} segments", pageTransItems.length));
+    })();
+
+    return { ok: true };
   }
 
   document.addEventListener("mousedown", (e) => {
@@ -1670,27 +2264,41 @@
     if (e.key === "Escape") {
       hideIcon();
       hideCard();
+      hideInlineTooltip(true);
       return;
     }
     if (isPasswordOrOwnTarget(e.target)) return;
     if (getCurrentSiteRule().disableSelection) return;
     if (e.shiftKey && config.selectionMode === "icon") {
       const info = getSelectionInfo();
-      if (info) showSelectionIcon(info.text, info.rect);
+      if (info) showSelectionIcon(info.text, info.rect, info.range);
     }
   });
+
+  window.addEventListener("scroll", () => hideInlineTooltip(true), true);
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     switch (msg?.type) {
       case "TRANSLATE_TEXT_IN_PAGE":
-        if (msg.text) openTranslateCard(msg.text, null);
+        if (msg.text) {
+          if (config.selectionMode === "inline") {
+            const info = getSelectionInfo();
+            if (info && info.text === msg.text.trim() && info.range) {
+              translateSelectionInline(info.range, info.text, info.rect);
+            } else {
+              openTranslateCard(msg.text, null);
+            }
+          } else {
+            openTranslateCard(msg.text, null);
+          }
+        }
         sendResponse({ ok: true });
         break;
       case "TRANSLATE_CURRENT_SELECTION": {
         const info = getSelectionInfo();
         if (info) {
           hideIcon();
-          openTranslateCard(info.text, info.rect);
+          triggerSelectionTranslate(info);
         }
         sendResponse({ ok: true });
         break;
@@ -1700,11 +2308,30 @@
         sendResponse({ ok: true });
         break;
       case "START_PAGE_TRANSLATION":
-        startPageTranslation(msg.mode || "bilingual");
-        sendResponse({ ok: true });
-        break;
+        startPageTranslation(msg.mode || "bilingual").then((res) =>
+          sendResponse(res || { ok: false, error: t("contentPageFailed", "Page translation failed") })
+        );
+        return true;
       case "CLEAR_PAGE_TRANSLATION":
         clearPageTranslation();
+        sendResponse({ ok: true });
+        break;
+      case "GET_PAGE_TRANSLATION_STATE":
+        sendResponse({
+          ok: true,
+          active: Boolean(pageBarEl || pageTransItems.length > 0),
+          mode: pageTransMode,
+        });
+        break;
+      case "SET_PAGE_TRANSLATION_MODE":
+        if (pageBarEl || pageTransItems.length > 0) {
+          pageTransMode = msg.mode === "replace" ? "replace" : "bilingual";
+          pageTransItems.forEach((it) => applyPageItemMode(it, pageTransMode));
+          if (pageBarEl) {
+            const statusText = pageBarEl.querySelector("span")?.textContent || "";
+            renderPageBar(statusText);
+          }
+        }
         sendResponse({ ok: true });
         break;
       case "START_REGION_OCR":

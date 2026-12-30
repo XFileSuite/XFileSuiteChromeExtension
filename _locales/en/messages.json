@@ -189,7 +189,7 @@
     "message": "XFileSuite Settings"
   },
   "optionsSubtitle": {
-    "message": "Connect to your local XFileSuite desktop app for offline translation, OCR, speech transcription, and video audio extraction"
+    "message": "Requires the XFileSuite macOS desktop app (VIP). Translation, OCR, speech recognition, and audio extraction all run offline locally."
   },
   "optionsNoticeTitle": {
     "message": "Requires the XFileSuite macOS app"
@@ -237,13 +237,13 @@
     "message": "Selection Translation Mode"
   },
   "optionsSelectionIcon": {
-    "message": "Show floating icon on selection (Recommended)"
+    "message": "Show floating icon, click to open popup"
   },
   "optionsSelectionAuto": {
-    "message": "Translate automatically on selection"
+    "message": "Open translation popup automatically"
   },
   "optionsSelectionOff": {
-    "message": "Off (use context menu or shortcut)"
+    "message": "Off (context menu & shortcut only)"
   },
   "optionsOcrLangLabel": {
     "message": "Default OCR Language"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "{0} selected"
+  },
+  "popupInlineSelection": {
+    "message": "Inline translation (hover for original)"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "Inline Selection Translation"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "Replace selected text directly on the page with a dashed underline; hover to view the original. Uncheck to use popup cards."
+  },
+  "contentInlineOrigLabel": {
+    "message": "Original"
+  },
+  "contentInlineRestore": {
+    "message": "Restore"
+  },
+  "popupSelectionTransTitle": {
+    "message": "Selection Translation"
+  },
+  "popupTextTransTitle": {
+    "message": "Text Translation"
+  },
+  "popupSelOptInline": {
+    "message": "Inline replace · hover for original"
+  },
+  "popupSelOptIcon": {
+    "message": "Floating icon · click to popup"
+  },
+  "popupSelOptAuto": {
+    "message": "Auto popup · translate on select"
+  },
+  "popupSelOptOff": {
+    "message": "Off · shortcut & menu only"
+  },
+  "optionsSelectionInline": {
+    "message": "Replace in place on page, hover for original (recommended)"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "Start Translation"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "Stop Translation"
   }
 }

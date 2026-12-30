@@ -189,7 +189,7 @@
     "message": "XFileSuite 設定"
   },
   "optionsSubtitle": {
-    "message": "ローカルの XFileSuite デスクトップアプリに接続し、オフライン翻訳・OCR・音声認識・動画音声抽出を安全に利用します"
+    "message": "XFileSuite macOS デスクトップアプリ（VIP）が必要です。翻訳・OCR・音声文字起こし・音声抽出はすべてローカルでオフライン実行されます。"
   },
   "optionsNoticeTitle": {
     "message": "前提条件：この拡張機能は XFileSuite macOS デスクトップアプリが必要です"
@@ -237,13 +237,13 @@
     "message": "選択翻訳モード"
   },
   "optionsSelectionIcon": {
-    "message": "選択後にアイコンを表示（推奨）"
+    "message": "選択後にアイコンを表示し、クリックで翻訳"
   },
   "optionsSelectionAuto": {
-    "message": "選択後に自動で翻訳を表示"
+    "message": "選択後に自動で翻訳ポップアップを表示"
   },
   "optionsSelectionOff": {
-    "message": "自動選択アイコンをオフにする"
+    "message": "オフ（右クリック・ショートカットのみ）"
   },
   "optionsOcrLangLabel": {
     "message": "既定の OCR 言語"
@@ -925,5 +925,47 @@
   },
   "cropSelectedCount": {
     "message": "{0} 件選択中"
+  },
+  "popupInlineSelection": {
+    "message": "インライン翻訳（ホバーで原文表示）"
+  },
+  "optionsInlineSelectionLabel": {
+    "message": "インライン選択翻訳"
+  },
+  "optionsInlineSelectionHint": {
+    "message": "選択した語句をページ上で直接訳文に置き換えて破線を表示します（ホバーで原文表示）。オフにするとポップアップ表示になります。"
+  },
+  "contentInlineOrigLabel": {
+    "message": "原文"
+  },
+  "contentInlineRestore": {
+    "message": "元に戻す"
+  },
+  "popupSelectionTransTitle": {
+    "message": "選択翻訳"
+  },
+  "popupTextTransTitle": {
+    "message": "テキスト翻訳"
+  },
+  "popupSelOptInline": {
+    "message": "その場で置換 · ホバーで原文"
+  },
+  "popupSelOptIcon": {
+    "message": "アイコン表示 · クリックで翻訳"
+  },
+  "popupSelOptAuto": {
+    "message": "自動ポップアップ · 選択で即訳"
+  },
+  "popupSelOptOff": {
+    "message": "オフ · ショートカットのみ"
+  },
+  "optionsSelectionInline": {
+    "message": "選択語句をその場で訳文に置換（ホバーで原文表示・推奨）"
+  },
+  "popupBtnStartPageTranslate": {
+    "message": "翻訳を開始"
+  },
+  "popupBtnStopPageTranslate": {
+    "message": "翻訳を停止"
   }
 }
