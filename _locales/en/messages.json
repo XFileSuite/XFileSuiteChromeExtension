@@ -95,6 +95,9 @@
   "errModelNotInstalled": {
     "message": "The local AI model is not installed. Please download it in XFileSuite."
   },
+  "errOcrModelNotInstalled": {
+    "message": "The local OCR model is not installed. Please download it in XFileSuite (Settings → Model Management) first."
+  },
   "errDownloadModel": {
     "message": "Download Model"
   },

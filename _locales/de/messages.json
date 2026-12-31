@@ -95,6 +95,9 @@
   "errModelNotInstalled": {
     "message": "Das lokale KI-Modell ist nicht installiert. Bitte laden Sie es in XFileSuite herunter."
   },
+  "errOcrModelNotInstalled": {
+    "message": "Das lokale OCR-Modell ist nicht installiert. Bitte laden Sie es zuerst in XFileSuite unter Einstellungen → Modellverwaltung herunter."
+  },
   "errDownloadModel": {
     "message": "Modell herunterladen"
   },

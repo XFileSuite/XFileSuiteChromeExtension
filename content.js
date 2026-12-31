@@ -57,6 +57,7 @@
   let iconEl = null;
   let cardEl = null;
   let regionOverlayEl = null;
+  let regionRun = 0;
   let lastSelectionText = "";
   let lastSelectionRect = null;
   let lastSelectionRange = null;
@@ -487,7 +488,7 @@
               const rule = getCurrentSiteRule();
               if (rule.autoPageTranslate === "bilingual" || rule.autoPageTranslate === "replace") {
                 didAutoTranslateForPage = true;
-                setTimeout(() => startPageTranslation(rule.autoPageTranslate), 300);
+                setTimeout(() => startPageTranslation(rule.autoPageTranslate, { showFeedback: false }), 300);
               }
             }
           });
@@ -1487,6 +1488,7 @@
   }
 
   function cleanupRegionOverlay() {
+    regionRun++;
     if (regionOverlayEl) {
       regionOverlayEl.remove();
       regionOverlayEl = null;
@@ -1577,11 +1579,61 @@
     return out.length ? out.join("\n") : data?.text || "";
   }
 
-  function startRegionOcr(options = {}) {
+  async function startRegionOcr(options = {}) {
     const autoTranslate = Boolean(options.autoTranslate ?? config.ocrAutoTranslate);
     hideIcon();
     hideCard();
     cleanupRegionOverlay();
+
+    const title = autoTranslate
+      ? t("contentTitleCaptureTranslate", "Capture & Translate")
+      : t("contentTitleRegionOcr", "Region Screenshot OCR");
+    const run = regionRun;
+    window.addEventListener("keydown", onRegionEsc, true);
+    const health = await sendRuntime({ type: "CHECK_HEALTH" });
+    if (run !== regionRun) return { ok: false, cancelled: true };
+    const fail = (error) => {
+      cleanupRegionOverlay();
+      if (options.showFeedback !== false) {
+        const shell = createCardShell({ title, rect: null });
+        renderError(shell.body, shell.footer, error, () => startRegionOcr(options));
+      }
+      return { ok: false, error };
+    };
+    if (!health.ok || !health.data) {
+      const error = health.error || {
+        code: "APP_UNREACHABLE",
+        message: t(
+          "errAppUnreachable",
+          "Cannot reach the local XFileSuite service. Make sure the app is running with the extension service enabled."
+        ),
+        actionLabel: t("errLaunchApp", "Launch XFileSuite"),
+        actionUrl: "xfilesuite://open",
+      };
+      return fail(error);
+    }
+    if (!health.data.vip) {
+      const error = {
+        code: "VIP_REQUIRED",
+        message: t("errVipRequired", "This feature requires XFileSuite VIP."),
+        actionLabel: t("errUpgradeVip", "Upgrade to VIP"),
+        actionUrl: "xfilesuite://vip",
+      };
+      return fail(error);
+    }
+    if (health.data.capabilities?.ocr === false) {
+      const error = {
+        code: "MODEL_NOT_INSTALLED",
+        message: t(
+          "errOcrModelNotInstalled",
+          "The local OCR model is not installed. Please download it in XFileSuite (Settings → Model Management) first."
+        ),
+        actionLabel: t("errDownloadModel", "Download Model"),
+        actionUrl: "xfilesuite://models",
+      };
+      return fail(error);
+    }
+
     const root = ensureShadow();
 
     const overlay = document.createElement("div");
@@ -1722,9 +1774,9 @@
       });
     });
 
-    window.addEventListener("keydown", onRegionEsc, true);
     regionOverlayEl = overlay;
     root.appendChild(overlay);
+    return { ok: true };
   }
 
   async function runOcrImageUrl(url) {
@@ -2144,16 +2196,16 @@
     return items;
   }
 
-  async function startPageTranslation(mode = "bilingual") {
+  async function startPageTranslation(mode = "bilingual", options = {}) {
+    const showFeedback = options.showFeedback !== false;
     clearPageTranslation();
     pageTransMode = mode === "replace" ? "replace" : "bilingual";
     const runId = ++pageTransRunId;
     const nodes = collectTranslatableTextNodes();
     if (!nodes.length) {
-      return {
-        ok: false,
-        error: t("contentPageNoText", "No translatable text found"),
-      };
+      const message = t("contentPageNoText", "No translatable text found");
+      if (showFeedback) showToastBar(message);
+      return { ok: false, error: message };
     }
 
     const groups = new Map();
@@ -2171,6 +2223,12 @@
         ? config.sourceLanguage
         : undefined;
     const targetLanguage = config.targetLanguage || "zh-Hans";
+
+    if (showFeedback) {
+      renderPageBar(
+        t("contentPageProgress", "Translating {0}/{1}", 0, uniqueTexts.length)
+      );
+    }
 
     const applyChunk = (chunk, translatedList) => {
       chunk.forEach((origText, idx) => {
@@ -2196,10 +2254,22 @@
       return { ok: false, error: "" };
     }
     if (!firstRes.ok) {
-      return {
-        ok: false,
-        error: firstRes.error?.message || t("contentPageFailed", "Page translation failed"),
-      };
+      removePageBar();
+      const message =
+        firstRes.error?.message || t("contentPageFailed", "Page translation failed");
+      if (showFeedback) {
+        const shell = createCardShell({
+          title: t("popupPageTransTitle", "Webpage Translation"),
+          rect: null,
+        });
+        renderError(
+          shell.body,
+          shell.footer,
+          firstRes.error || { message },
+          () => { hideCard(); startPageTranslation(mode, options); }
+        );
+      }
+      return { ok: false, error: message };
     }
 
     applyChunk(
@@ -2308,8 +2378,10 @@
         sendResponse({ ok: true });
         break;
       case "START_PAGE_TRANSLATION":
-        startPageTranslation(msg.mode || "bilingual").then((res) =>
-          sendResponse(res || { ok: false, error: t("contentPageFailed", "Page translation failed") })
+        startPageTranslation(msg.mode || "bilingual", {
+          showFeedback: msg.showFeedback !== false,
+        }).then(sendResponse, () =>
+          sendResponse({ ok: false, error: t("contentPageFailed", "Page translation failed") })
         );
         return true;
       case "CLEAR_PAGE_TRANSLATION":
@@ -2335,9 +2407,13 @@
         sendResponse({ ok: true });
         break;
       case "START_REGION_OCR":
-        startRegionOcr({ autoTranslate: msg.autoTranslate });
-        sendResponse({ ok: true });
-        break;
+        startRegionOcr({
+          autoTranslate: msg.autoTranslate,
+          showFeedback: msg.showFeedback,
+        }).then(sendResponse, () => sendResponse({
+          ok: false, error: { message: t("errOcrFailed", "OCR failed") },
+        }));
+        return true;
       case "START_OPEN_IMAGE_IN_APP":
         if (msg.url) runOpenImageInApp(msg.url);
         sendResponse({ ok: true });

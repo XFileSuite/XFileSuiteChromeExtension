@@ -95,6 +95,9 @@
   "errModelNotInstalled": {
     "message": "本機 AI 模型尚未下載，請先在 XFileSuite 中下載。"
   },
+  "errOcrModelNotInstalled": {
+    "message": "本機 OCR 模型尚未下載，目前無法使用圖片辨識，請先在 XFileSuite「設定 → 模型管理」中下載。"
+  },
   "errDownloadModel": {
     "message": "前往下載模型"
   },

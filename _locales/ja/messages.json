@@ -95,6 +95,9 @@
   "errModelNotInstalled": {
     "message": "ローカル AI モデルが未インストールです。XFileSuite でダウンロードしてください。"
   },
+  "errOcrModelNotInstalled": {
+    "message": "ローカル OCR モデルが未インストールのため画像認識を利用できません。先に XFileSuite の「設定 → モデル管理」でダウンロードしてください。"
+  },
   "errDownloadModel": {
     "message": "モデルをダウンロード"
   },

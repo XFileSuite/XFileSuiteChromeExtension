@@ -1,3 +1,4 @@
+import { sendToTab, validTabId } from "./shared/tabs.js";
 import { savePendingOcrImage } from "./shared/crop_store.js";
 import { applyI18n, initI18n, t } from "./shared/i18n.js";
 import {
@@ -148,8 +149,23 @@ async function copyWithFeedback(btn, text, defaultLabelKey) {
   setTimeout(() => (btn.textContent = t(defaultLabelKey)), 1200);
 }
 
-function setResult(el, text, kind = "normal") {
+function setResult(el, text, kind = "normal", action = null) {
   el.textContent = text;
+  if (action?.label && (action.openSettings || action.url)) {
+    const row = document.createElement("div");
+    row.className = "result-action-row";
+    const link = document.createElement(action.openSettings ? "button" : "a");
+    link.className = "result-action-link";
+    if (action.openSettings) {
+      link.type = "button";
+      link.addEventListener("click", () => chrome.runtime.openOptionsPage());
+    } else {
+      link.href = action.url;
+    }
+    link.textContent = action.label;
+    row.appendChild(link);
+    el.appendChild(row);
+  }
   el.className = "result-box";
   if (kind === "muted") el.classList.add("muted");
   if (kind === "error") el.classList.add("error");
@@ -296,10 +312,9 @@ async function initCurrentSiteRule() {
   }
 }
 
-async function refreshHealth() {
-  const res = await sendRuntime({ type: "CHECK_HEALTH" });
+function applyHealthState(res) {
   statusBadge.className = "status-badge";
-  if (res.ok && res.data) {
+  if (res?.ok && res.data) {
     isServiceConnected = true;
     if (res.data.vip) {
       statusBadge.textContent = t("popupStatusConnectedVip");
@@ -316,6 +331,44 @@ async function refreshHealth() {
   syncConnectionUi();
 }
 
+async function refreshHealth() {
+  const res = await sendRuntime({ type: "CHECK_HEALTH" });
+  applyHealthState(res);
+  return res;
+}
+
+function showOcrError(error) {
+  setResult(ocrResult, error?.message || t("errOcrFailed"), "error", {
+    label: error?.actionLabel,
+    url: error?.actionUrl,
+    openSettings: error?.actionType === "open_options",
+  });
+}
+
+async function ensureOcrAvailable(file) {
+  const health = await refreshHealth();
+  if (file !== selectedOcrFile) return false;
+  if (!health.ok || !health.data) {
+    showOcrError(health.error);
+    return false;
+  }
+  if (!health.data.vip) {
+    setResult(ocrResult, t("errVipRequired"), "error", {
+      label: t("errUpgradeVip"),
+      url: "xfilesuite://vip",
+    });
+    return false;
+  }
+  if (health.data.capabilities?.ocr === false) {
+    setResult(ocrResult, t("errOcrModelNotInstalled"), "error", {
+      label: t("errDownloadModel"),
+      url: "xfilesuite://models",
+    });
+    return false;
+  }
+  return true;
+}
+
 async function probePageAudios() {
   pageAudioSelect.innerHTML = "";
   const placeholder = document.createElement("option");
@@ -324,7 +377,7 @@ async function probePageAudios() {
   pageAudioSelect.appendChild(placeholder);
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
+  if (!validTabId(tab?.id)) return;
   try {
     const res = await chrome.tabs.sendMessage(tab.id, { type: "PROBE_PAGE_AUDIOS" });
     const audios = res?.audios || [];
@@ -350,7 +403,7 @@ async function probePageVideos() {
   pageVideoSelect.appendChild(placeholder);
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
+  if (!validTabId(tab?.id)) return;
   try {
     const res = await chrome.tabs.sendMessage(tab.id, { type: "PROBE_PAGE_VIDEOS" });
     const videos = res?.videos || [];
@@ -370,17 +423,9 @@ async function probePageVideos() {
 
 async function sendPageCommand(type, extra = {}) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
+  if (!validTabId(tab?.id)) return;
   try {
-    try {
-      await chrome.tabs.sendMessage(tab.id, { type, ...extra });
-    } catch {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ["content.js"],
-      });
-      await chrome.tabs.sendMessage(tab.id, { type, ...extra });
-    }
+    await sendToTab(tab.id, { type, ...extra });
     window.close();
   } catch {
     setResult(translateResult, t("errProtectedPageTranslate"), "error");
@@ -530,17 +575,21 @@ async function doOcrImage() {
   copyOcrBtn.disabled = true;
   ocrTableExportRow.hidden = true;
   translateOcrBtn.hidden = true;
+  const file = selectedOcrFile;
+  if (!(await ensureOcrAvailable(file))) return;
   setResult(ocrResult, t("statusRecognizingImage"), "muted");
   try {
-    const base64 = await fileToBase64(selectedOcrFile);
+    const base64 = await fileToBase64(file);
+    if (file !== selectedOcrFile) return;
     const res = await sendRuntime({
       type: "OCR_IMAGE_DATA",
       imageBase64: base64,
-      mimeType: selectedOcrFile.type || "image/png",
+      mimeType: file.type || "image/png",
       language: ocrLangSelect.value || "auto",
     });
+    if (file !== selectedOcrFile) return;
     if (!res.ok) {
-      setResult(ocrResult, res.error?.message || t("errOcrFailed"), "error");
+      showOcrError(res.error);
       return;
     }
     lastOcrText = formatOcrResultText(res.data).trim();
@@ -822,6 +871,7 @@ async function setOcrFile(file) {
   selectedOcrFile = file;
   ocrFileName.textContent = file.name;
   syncOcrImageBtn();
+  if (!(await ensureOcrAvailable(file))) return;
   try {
     await openLargeCropWindow(file);
   } catch (err) {
@@ -960,7 +1010,7 @@ function setPageTranslateActiveUi(active) {
 async function syncPageTranslationState() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) {
+    if (!validTabId(tab?.id)) {
       setPageTranslateActiveUi(false);
       return;
     }
@@ -984,7 +1034,7 @@ async function switchActivePageMode(mode) {
   if (!isPageTranslating) return;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
+    if (!validTabId(tab?.id)) return;
     await chrome.tabs.sendMessage(tab.id, {
       type: "SET_PAGE_TRANSLATION_MODE",
       mode,
@@ -1019,28 +1069,17 @@ pageTranslateToggleBtn.addEventListener("click", async () => {
     }
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) {
+    if (!validTabId(tab?.id)) {
       setPageTranslateError(t("errProtectedPageTranslate"));
       setPageTranslateActiveUi(false);
       return;
     }
 
-    let res;
-    try {
-      res = await chrome.tabs.sendMessage(tab.id, {
-        type: "START_PAGE_TRANSLATION",
-        mode: currentPageTranslateMode,
-      });
-    } catch {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ["content.js"],
-      });
-      res = await chrome.tabs.sendMessage(tab.id, {
-        type: "START_PAGE_TRANSLATION",
-        mode: currentPageTranslateMode,
-      });
-    }
+    const res = await sendToTab(tab.id, {
+      type: "START_PAGE_TRANSLATION",
+      mode: currentPageTranslateMode,
+      showFeedback: false,
+    });
     if (!res?.ok) {
       if (res?.error) setPageTranslateError(res.error);
       setPageTranslateActiveUi(false);
@@ -1057,25 +1096,28 @@ clearPageTranslateBtn.addEventListener("click", () =>
 );
 
 regionOcrBtn.addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
-  const payload = {
-    type: "START_REGION_OCR",
-    autoTranslate: ocrAutoTranslateCheck.checked,
-  };
+  regionOcrBtn.disabled = true;
   try {
-    try {
-      await chrome.tabs.sendMessage(tab.id, payload);
-    } catch {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ["content.js"],
-      });
-      await chrome.tabs.sendMessage(tab.id, payload);
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!validTabId(tab?.id)) {
+      setResult(ocrResult, t("errProtectedPageOcr"), "error");
+      return;
+    }
+    // The content script checks health once for popup, menu and keyboard entry.
+    const res = await sendToTab(tab.id, {
+      type: "START_REGION_OCR",
+      autoTranslate: ocrAutoTranslateCheck.checked,
+      showFeedback: false,
+    });
+    if (!res?.ok) {
+      if (!res?.cancelled) showOcrError(res?.error || { message: t("errNoResponse") });
+      return;
     }
     window.close();
   } catch {
     setResult(ocrResult, t("errProtectedPageOcr"), "error");
+  } finally {
+    regionOcrBtn.disabled = !isServiceConnected;
   }
 });
 

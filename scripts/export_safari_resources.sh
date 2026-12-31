@@ -35,6 +35,7 @@ FILES=(
   shared/crop_store.js
   shared/i18n.js
   shared/protocol.js
+  shared/tabs.js
   _locales/en/messages.json
   _locales/zh_CN/messages.json
   _locales/zh_TW/messages.json

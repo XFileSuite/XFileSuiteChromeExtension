@@ -1,3 +1,4 @@
+import { sendToTab, validTabId } from "./shared/tabs.js";
 import { getCurrentLocale, getFlatMessages, initI18n, t } from "./shared/i18n.js";
 import {
   checkHealth,
@@ -94,23 +95,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-async function sendToTab(tabId, message) {
-  if (!tabId) return null;
-  try {
-    return await chrome.tabs.sendMessage(tabId, message);
-  } catch {
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId },
-        files: ["content.js"],
-      });
-      return await chrome.tabs.sendMessage(tabId, message);
-    } catch {
-      return null;
-    }
-  }
-}
-
 async function fetchUrlAsBase64(url, maxBytes = 20 * 1024 * 1024) {
   let parsed;
   try {
@@ -185,8 +169,18 @@ function guessFileName(url, fallback) {
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  const tabId = tab?.id;
-  if (!tabId) return;
+  let tabId = validTabId(tab?.id) ? tab.id : null;
+  if (tabId === null) {
+    try {
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (validTabId(activeTab?.id) && info.pageUrl && activeTab.url === info.pageUrl) {
+        tabId = activeTab.id;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  if (tabId === null) return;
   try {
     switch (info.menuItemId) {
       case MENU_IDS.TRANSLATE_SELECTION:
@@ -202,12 +196,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         await sendToTab(tabId, {
           type: "START_PAGE_TRANSLATION",
           mode: "bilingual",
+          showFeedback: true,
         });
         break;
       case MENU_IDS.TRANSLATE_PAGE_REPLACE:
         await sendToTab(tabId, {
           type: "START_PAGE_TRANSLATION",
           mode: "replace",
+          showFeedback: true,
         });
         break;
       case MENU_IDS.OCR_REGION:
@@ -251,7 +247,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 chrome.commands.onCommand.addListener(async (command) => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
+    if (!validTabId(tab?.id)) return;
     if (command === "start-region-ocr") {
       await sendToTab(tab.id, { type: "START_REGION_OCR" });
     } else if (command === "translate-selection") {
@@ -304,10 +300,17 @@ async function handleMessage(msg, sender) {
       };
 
     case "CAPTURE_VISIBLE_TAB": {
-      const windowId = sender?.tab?.windowId ?? chrome.windows.WINDOW_ID_CURRENT;
+      const windowId = sender.tab?.windowId;
+      const isCurrentTab = async () => {
+        if (!validTabId(sender.tab?.id) || !Number.isInteger(windowId)) return false;
+        const [active] = await chrome.tabs.query({ active: true, windowId });
+        return active?.id === sender.tab.id;
+      };
+      if (!await isCurrentTab()) throw new Error(t("errProtectedPageOcr"));
       const dataUrl = await chrome.tabs.captureVisibleTab(windowId, {
         format: "png",
       });
+      if (!await isCurrentTab()) throw new Error(t("errProtectedPageOcr"));
       return { ok: true, data: { dataUrl } };
     }
 
