@@ -117,7 +117,10 @@ export function validateLoopbackBaseUrl(raw) {
       message: t("errLoopbackOnly"),
     };
   }
-  return cleaned;
+  if (parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errInvalidBaseUrl") };
+  }
+  return parsed.origin;
 }
 
 export async function getConfig() {
@@ -161,6 +164,9 @@ export function normalizeError(err, fallbackStatus) {
   const serverCode = err?.serverCode || err?.body?.code || "";
   const message = err?.message || err?.body?.message || t("errRequestFailed");
 
+  if (status === 429 || status === 503) {
+    return { code: ERROR_CODES.UNKNOWN, message: t(status === 429 ? "errServiceBusy" : "errVerifyLater") };
+  }
   if (status === 401) {
     return {
       code: ERROR_CODES.UNAUTHORIZED,
@@ -214,6 +220,21 @@ function buildHeaders(config) {
 async function requestJson(config, path, options = {}, timeoutMs = 30000) {
   const baseUrl = validateLoopbackBaseUrl(config?.baseUrl);
   const url = `${baseUrl}${path}`;
+  const deadline = Date.now() + timeoutMs;
+  for (let attempt = 0; ; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw normalizeError({ message: t("errRequestTimeout") });
+    try {
+      return await sendJson(config, url, options, remaining);
+    } catch (err) {
+      // Only retry explicit admission failures. A transport error may follow a successful write.
+      if (attempt >= 2 || err.retryMs == null || Date.now() + err.retryMs >= deadline) throw err;
+      await new Promise((resolve) => setTimeout(resolve, err.retryMs));
+    }
+  }
+}
+
+async function sendJson(config, url, options, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -221,6 +242,9 @@ async function requestJson(config, path, options = {}, timeoutMs = 30000) {
       ...options,
       headers: { ...buildHeaders(config), ...(options.headers || {}) },
       signal: controller.signal,
+      redirect: "error",
+      credentials: "omit",
+      cache: "no-store",
     });
     const text = await res.text();
     let body = null;
@@ -230,7 +254,7 @@ async function requestJson(config, path, options = {}, timeoutMs = 30000) {
       body = { message: text };
     }
     if (!res.ok) {
-      throw normalizeError(
+      const failure = normalizeError(
         {
           status: res.status,
           serverCode: body?.code,
@@ -239,30 +263,41 @@ async function requestJson(config, path, options = {}, timeoutMs = 30000) {
         },
         res.status
       );
+      if (res.status === 429 || (res.status === 503 && body?.code === "verification_unavailable")) {
+        const seconds = res.headers.get("Retry-After")?.trim();
+        failure.retryMs = /^\d+$/.test(seconds) ? Math.max(250, Number(seconds) * 1000) : 5000;
+      }
+      throw failure;
     }
     return body;
   } catch (err) {
-    if (err && err.code) throw err;
     if (err?.name === "AbortError") {
       throw normalizeError({ message: t("errRequestTimeout") });
     }
+    if (err && err.code) throw err;
     throw normalizeError({ isNetworkError: true, message: err?.message });
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function pollJobIfNeeded(config, data, timeoutMs = 120000) {
+async function pollJobIfNeeded(config, data, timeoutMs = 120000, features = {}) {
   if (!data || !data.jobId) return data;
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    await new Promise((r) => setTimeout(r, 1200));
-    const job = await requestJson(
-      config,
-      `/ext/v1/jobs/${encodeURIComponent(data.jobId)}`,
-      { method: "GET" },
-      15000
-    );
+  const seconds = features.timeoutSeconds;
+  if (Number.isInteger(seconds) && seconds > 0) timeoutMs = Math.min(seconds, 1800) * 1000;
+  const deadline = Date.now() + timeoutMs;
+  const path = `/ext/v1/jobs/${encodeURIComponent(data.jobId)}`;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, Math.min(1200, deadline - Date.now())));
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    let job;
+    try {
+      job = await requestJson(config, path, { method: "GET" }, Math.min(20000, remaining));
+    } catch (err) {
+      if (Date.now() >= deadline) break;
+      throw err;
+    }
     if (job.status === "completed" || job.status === "succeeded" || job.done) {
       return job.result ?? job;
     }
@@ -274,12 +309,38 @@ async function pollJobIfNeeded(config, data, timeoutMs = 120000) {
       });
     }
   }
+  if (features.cancel === true) {
+    // The task may already have expired, or the key may have changed.
+    await requestJson(config, path, { method: "DELETE" }, 5000).catch(() => {});
+  }
   throw normalizeError({ message: t("errJobTimeout") });
 }
 
 export async function checkHealth(overrideConfig) {
   const config = overrideConfig || (await getConfig());
-  return requestJson(config, "/ext/v1/health", { method: "GET" }, 5000);
+  const data = await requestJson(config, "/ext/v1/health", { method: "GET" }, 20000);
+  const versions = data?.supportedApiVersions ?? [data?.apiVersion ?? "1"];
+  if (!Array.isArray(versions) || !versions.some((v) => String(v).split(".")[0] === "1")) {
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errApiVersion") };
+  }
+  return data;
+}
+
+function jobHeaders(features) {
+  return features.idempotency === true ? { "Idempotency-Key": crypto.randomUUID() } : {};
+}
+
+function validateDownload(config, result) {
+  if (!result?.downloadUrl) return result;
+  const url = new URL(result.downloadUrl);
+  const base = new URL(validateLoopbackBaseUrl(config.baseUrl));
+  // The app returns 127.0.0.1 even when the configured host is localhost.
+  if (url.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(url.hostname) ||
+      url.port !== base.port || url.username || url.password ||
+      !/^\/ext\/v1\/downloads\/[a-zA-Z0-9_-]+$/.test(url.pathname) || !url.searchParams.get("token")) {
+    throw { code: ERROR_CODES.UNKNOWN, message: t("errInvalidBaseUrl") };
+  }
+  return result;
 }
 
 export async function translateText({ text, targetLanguage, sourceLanguage } = {}) {
@@ -361,11 +422,13 @@ export async function transcribeAudio({
   if (!audioBase64 && !audioUrl) {
     throw { code: ERROR_CODES.UNKNOWN, message: t("errNoAudioSource") };
   }
+  const features = (await checkHealth(config))?.jobOptions ?? {};
   const data = await requestJson(
     config,
     "/ext/v1/asr",
     {
       method: "POST",
+      headers: jobHeaders(features),
       body: JSON.stringify({
         ...(audioBase64 ? { audioBase64 } : {}),
         ...(audioUrl ? { audioUrl } : {}),
@@ -378,7 +441,7 @@ export async function transcribeAudio({
     },
     90000
   );
-  return pollJobIfNeeded(config, data, 180000);
+  return pollJobIfNeeded(config, data, 180000, features);
 }
 
 export async function extractVideoAudio({
@@ -394,11 +457,13 @@ export async function extractVideoAudio({
   if (!videoBase64 && !videoUrl) {
     throw { code: ERROR_CODES.UNKNOWN, message: t("errNoVideoSource") };
   }
+  const features = (await checkHealth(config))?.jobOptions ?? {};
   const data = await requestJson(
     config,
     "/ext/v1/video/extract-audio",
     {
       method: "POST",
+      headers: jobHeaders(features),
       body: JSON.stringify({
         ...(videoBase64 ? { videoBase64 } : {}),
         ...(videoUrl ? { videoUrl } : {}),
@@ -411,7 +476,7 @@ export async function extractVideoAudio({
     },
     90000
   );
-  return pollJobIfNeeded(config, data, 240000);
+  return validateDownload(config, await pollJobIfNeeded(config, data, 240000, features));
 }
 
 export async function openFileInApp({

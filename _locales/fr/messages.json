@@ -68,6 +68,15 @@
   "errLoopbackOnly": {
     "message": "Pour protéger votre vie privée et votre jeton, seuls http://127.0.0.1 et http://localhost sont autorisés."
   },
+  "errServiceBusy": {
+    "message": "XFileSuite est occupé. Réessayez plus tard."
+  },
+  "errVerifyLater": {
+    "message": "La vérification VIP est temporairement indisponible. Réessayez plus tard."
+  },
+  "errApiVersion": {
+    "message": "Version d’API incompatible. Mettez à jour XFileSuite et l’extension."
+  },
   "errRequestFailed": {
     "message": "La requête a échoué"
   },

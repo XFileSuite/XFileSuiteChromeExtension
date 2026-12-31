@@ -68,6 +68,15 @@
   "errLoopbackOnly": {
     "message": "Zum Schutz Ihrer Privatsphäre und Ihres Tokens sind nur http://127.0.0.1 oder http://localhost erlaubt."
   },
+  "errServiceBusy": {
+    "message": "XFileSuite ist ausgelastet. Bitte später erneut versuchen."
+  },
+  "errVerifyLater": {
+    "message": "VIP kann derzeit nicht überprüft werden. Bitte später erneut versuchen."
+  },
+  "errApiVersion": {
+    "message": "Inkompatible API-Version. Bitte XFileSuite und die Erweiterung aktualisieren."
+  },
   "errRequestFailed": {
     "message": "Anfrage fehlgeschlagen"
   },

@@ -68,6 +68,15 @@
   "errLoopbackOnly": {
     "message": "For your privacy and token security, only http://127.0.0.1 or http://localhost is allowed."
   },
+  "errServiceBusy": {
+    "message": "XFileSuite is busy. Try again later."
+  },
+  "errVerifyLater": {
+    "message": "VIP verification is temporarily unavailable. Try again later."
+  },
+  "errApiVersion": {
+    "message": "Incompatible API version. Update XFileSuite and the extension."
+  },
   "errRequestFailed": {
     "message": "Request failed"
   },

@@ -68,6 +68,15 @@
   "errLoopbackOnly": {
     "message": "プライバシーとトークン保護のため、http://127.0.0.1 または http://localhost のみ使用できます。"
   },
+  "errServiceBusy": {
+    "message": "XFileSuite は処理中です。しばらくしてから再試行してください。"
+  },
+  "errVerifyLater": {
+    "message": "現在 VIP を確認できません。後でもう一度お試しください。"
+  },
+  "errApiVersion": {
+    "message": "API バージョンに互換性がありません。XFileSuite と拡張機能を更新してください。"
+  },
   "errRequestFailed": {
     "message": "リクエストに失敗しました"
   },

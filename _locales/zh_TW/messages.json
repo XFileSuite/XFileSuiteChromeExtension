@@ -68,6 +68,15 @@
   "errLoopbackOnly": {
     "message": "為保護隱私與配對 Token，本機服務位址僅支援 http://127.0.0.1 或 http://localhost。"
   },
+  "errServiceBusy": {
+    "message": "XFileSuite 忙碌中，請稍後再試。"
+  },
+  "errVerifyLater": {
+    "message": "暫時無法驗證 VIP，請稍後再試。"
+  },
+  "errApiVersion": {
+    "message": "介面版本不相容，請更新 XFileSuite 和瀏覽器擴充功能。"
+  },
   "errRequestFailed": {
     "message": "請求失敗"
   },
